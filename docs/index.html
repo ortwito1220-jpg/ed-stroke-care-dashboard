@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stroke imaging & ED timeliness across US hospitals</title>
+  <meta name="description" content="How fast do US emergency departments get stroke patients imaged and read? A Python + D3 dashboard on CMS public data.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="hero">
+    <p class="eyebrow">US hospitals · CMS public data</p>
+    <h1>How fast are suspected strokes imaged in US emergency departments?</h1>
+    <p class="lead" id="headline">Loading data…</p>
+    <p class="meta" id="data-period"></p>
+  </header>
+
+  <main>
+    <section class="kpis" id="kpis" aria-label="Key metrics"></section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Hospitals by share of stroke scans read within 45 minutes</h2>
+        <p class="sub">Each hospital is one dot. Higher is better.</p>
+      </div>
+      <div class="controls">
+        <label for="threshold">Benchmark: <strong id="threshold-value">75%</strong></label>
+        <input type="range" id="threshold" min="50" max="100" step="1" value="75">
+        <span id="threshold-count" class="pill"></span>
+      </div>
+      <div id="chart-distribution" class="chart" role="img" aria-label="Distribution of hospitals on OP-23"></div>
+    </section>
+
+    <section class="panel" id="scenario">
+      <div class="panel-head">
+        <h2>Scenario: faster image reading</h2>
+        <p class="sub">Illustrative only — not a clinical estimate.</p>
+      </div>
+      <div id="chart-scenario" class="chart placeholder">Scenario view coming next.</div>
+    </section>
+
+    <section class="panel" id="method">
+      <div class="panel-head">
+        <h2>How this is built</h2>
+      </div>
+      <p>A scheduled GitHub Actions job downloads the CMS <em>Timely and Effective Care – Hospital</em> file, a Python step keeps the emergency-department measures and reshapes them to one row per hospital, and this page draws the results with D3.</p>
+      <h3>KPI dictionary</h3>
+      <table class="kpi-table" id="kpi-dictionary">
+        <thead><tr><th>Metric</th><th>CMS ID</th><th>Definition</th><th>Unit</th><th>Better</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    <p>Built by <a href="https://www.linkedin.com/in/or-shilo">Or Shilo</a> · <a href="https://github.com/ortwito1220-jpg/ed-stroke-care-dashboard">Code on GitHub</a> · Source: <a href="https://data.cms.gov/provider-data/dataset/yv7e-xc69">CMS Provider Data Catalog</a></p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
