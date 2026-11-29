@@ -20,11 +20,11 @@
   {
     "key": "op23_delayed",
     "cms_id": "Derived",
-    "name": "Delayed stroke reads",
-    "definition": "Estimated stroke patients whose scan was not read within 45 minutes: patients × (1 − OP-23 share). The main ranking metric for opportunity.",
+    "name": "Patients who missed the 45-minute window",
+    "definition": "Estimated stroke patients whose scan was not read within 45 minutes of arrival: patients \u00d7 (1 \u2212 OP-23 share). The main ranking metric for opportunity.",
     "unit": "patients",
     "better": "lower",
-    "source_field": "op23_n × (1 − op23 / 100)"
+    "source_field": "op23_n \u00d7 (1 \u2212 op23 / 100)"
   },
   {
     "key": "op18b",

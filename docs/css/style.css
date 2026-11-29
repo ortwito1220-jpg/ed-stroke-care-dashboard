@@ -83,3 +83,35 @@ footer { max-width: 1160px; margin: 0 auto; padding: 0 24px 40px; font-size: 13p
   .grid-2 { grid-template-columns: 1fr; }
   .legend { margin-left: 0; }
 }
+
+/* ---- round 3 ---- */
+.panel-head.row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; background: var(--bg); }
+.toggle button { font: inherit; font-size: 13px; border: 0; background: transparent; padding: 5px 14px; border-radius: 999px; cursor: pointer; color: var(--muted); }
+.toggle button.active { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); font-weight: 600; }
+.legend-group { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; font-size: 13px; color: var(--muted); }
+.legend-group select { font: inherit; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+[data-view-active="hospitals"] .view-states { display: none; }
+[data-view-active="states"] .view-hospitals { display: none; }
+.state-shape { stroke: #fff; stroke-width: .8; cursor: pointer; }
+.state-shape.selected { stroke: var(--ink); stroke-width: 2; }
+.state-label { font-size: 10px; fill: var(--ink); pointer-events: none; text-anchor: middle; paint-order: stroke; stroke: rgba(255,255,255,.7); stroke-width: 2px; }
+
+.evidence-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.fact { border-left: 3px solid var(--priority); padding: 2px 0 2px 12px; font-size: 13px; color: var(--muted); }
+.fact p { margin: 0; }
+.fact .big { font-size: 24px; font-weight: 650; color: var(--ink); margin-bottom: 4px; }
+
+.sizing-grid { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(320px, 1.1fr); gap: 28px; align-items: start; }
+.slider-label { font-size: 14px; display: block; margin-bottom: 4px; }
+#sc-focus { width: 100%; accent-color: var(--priority); }
+.mini-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 12px 0 8px; }
+.mini { background: var(--bg); border-radius: 10px; padding: 10px 12px; }
+.mini .label { font-size: 12px; color: var(--muted); margin: 0; }
+.mini .value { font-size: 20px; font-weight: 650; margin: 2px 0 0; font-variant-numeric: tabular-nums; }
+.mini .value.priority { color: var(--priority); }
+.note { font-size: 12px; color: var(--muted); margin: 6px 0; }
+.note.calc { font-variant-numeric: tabular-nums; }
+.sens td.num strong { color: var(--priority); }
+
+@media (max-width: 820px) { .sizing-grid { grid-template-columns: 1fr; } }

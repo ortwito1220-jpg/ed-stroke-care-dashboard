@@ -10,17 +10,17 @@ An opportunity analysis of delayed stroke scan reads across US hospitals, built 
 
 For a stroke patient, minutes matter: guidelines call for the brain scan to be interpreted within 45 minutes of ED arrival. CMS publishes, for each hospital, the share of stroke patients who met that window (**OP-23**) and how many patients the measure covers.
 
-Instead of ranking hospitals by percentage, this project counts **delayed reads** (patients × share not read in time) and asks where they concentrate:
+Instead of ranking hospitals by percentage, this project counts **patients who missed the 45-minute window** (patients × share not read in time) and asks where they concentrate:
 
 - How many stroke patients a year miss the 45-minute window, nationally and by state?
 - How concentrated are the delays — how few hospitals hold most of them?
 - Which hospitals combine high stroke volume with below-median timeliness?
-- What would change if a share of delayed reads at the top hospitals were brought within the window (illustrative scenario)?
+- How large is the addressable pool at the top hospitals, and what would different effect sizes mean (sensitivity table instead of a single guess)?
 
 ## Key findings (latest data)
 
 - About **8,700** stroke patients in the 12-month reporting period did not get their scan read within 45 minutes (28.5% of the 30,699 in the measure).
-- The top **20%** of hospitals by delayed reads hold **43%** of all delays; the top 30% hold 56%.
+- The top **20%** of hospitals hold **43%** of the patients who missed the window; the top 30% hold 56%.
 - Read timeliness is essentially unrelated to general ED crowding (correlation with median ED time ≈ 0), which points to stroke-specific workflow rather than overall load. This is a correlation, not a causal finding.
 
 ## What the data can't tell us
@@ -47,7 +47,7 @@ CMS Provider Data Catalog ──► GitHub Actions (monthly) ──► Python / 
 | --- | --- | --- | --- |
 | Stroke scans read within 45 minutes | OP-23 | Share of ED stroke patients whose head CT/MRI was interpreted within 45 minutes of arrival | Higher |
 | Stroke patients in the measure | OP-23 sample | Patients in the hospital's OP-23 population for the period | – |
-| Delayed stroke reads | Derived | patients × (1 − OP-23 share); main ranking metric | Lower |
+| Patients who missed the 45-minute window | Derived | patients × (1 − OP-23 share); main ranking metric | Lower |
 | Median time in the ED | OP-18b | Median minutes from ED arrival to departure, discharged patients | Lower |
 | Left without being seen | OP-22 | Share of ED patients who left before being evaluated | Lower |
 | ED volume | EDV | Annual ED volume category | – |
