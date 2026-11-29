@@ -9,7 +9,7 @@ const COLORS = { priority: "#e0662b", other: "#9aa3b2", accent: "#2f6fdd", ink: 
 
 const state = {
   stroke: [], ranked: [], summary: null, meta: null,
-  selectedState: "", focus: 20, effect: 25, view: "states", mapMetric: "share", us: null,
+  selectedState: "", focus: 20, effect: 25, mode: "effect", benchmark: "median", rate: 40, view: "states", mapMetric: "share", us: null,
 };
 
 const tip = d3.select("#tooltip");
@@ -55,6 +55,7 @@ Promise.all([
 function renderAll() {
   renderMap();
   renderSizing();
+  renderRollout();
   renderStates();
   renderTable();
 }
@@ -64,7 +65,8 @@ function renderHeader() {
   const p = state.summary.patients;
   d3.select("#headline").html(
     `In one year, <strong>${fmtInt(p.delayed)}</strong> stroke patients in US emergency departments missed the 45-minute window for a brain scan read. ` +
-    `Just <strong>20% of hospitals</strong> account for <strong>${fmt0(p.concentration["20"])}%</strong> of them.`
+    `Just <strong>20% of hospitals</strong> account for <strong>${fmt0(p.concentration["20"])}%</strong> of them. ` +
+    `<span class="why-line">Guidelines call for the scan to be read within 45 minutes because treatment can't start until it is (<a href="#why">why it matters</a>).</span>`
   );
   const period = state.meta.measure_periods?.OP_23;
   const periodText = period ? `Reporting period ${period.start_date} to ${period.end_date}` : "";
@@ -103,11 +105,28 @@ function setupControls() {
     .attr("class", "st").attr("value", (d) => d).text((d) => d);
   d3.select("#state-filter").on("change", (e) => setState(e.target.value, true));
 
-  d3.selectAll(".toggle button").on("click", (e) => {
+  d3.selectAll("#view-toggle button").on("click", (e) => {
     state.view = e.currentTarget.dataset.view;
-    d3.selectAll(".toggle button").classed("active", function () { return this.dataset.view === state.view; });
+    d3.selectAll("#view-toggle button").classed("active", function () { return this.dataset.view === state.view; });
     renderMap();
   });
+  d3.selectAll("#mode-toggle button").on("click", (e) => {
+    state.mode = e.currentTarget.dataset.mode;
+    d3.selectAll("#mode-toggle button").classed("active", function () { return this.dataset.mode === state.mode; });
+    renderSizing();
+  });
+  const bms = [
+    { key: "median", label: `National median · ${fmt0(state.summary.op23.median)}%` },
+    { key: "p75", label: `Top quartile · ${fmt0(state.summary.op23.p75)}%` },
+  ];
+  d3.select("#benchmarks").selectAll("button").data(bms).join("button")
+    .attr("data-bm", (d) => d.key).classed("active", (d) => d.key === state.benchmark).text((d) => d.label)
+    .on("click", (e, d) => {
+      state.benchmark = d.key;
+      d3.selectAll("#benchmarks button").classed("active", (b) => b.key === state.benchmark);
+      renderSizing();
+    });
+  d3.select("#ro-rate").on("input", (e) => { state.rate = +e.target.value; renderRollout(); });
   d3.select("#map-metric").on("change", (e) => { state.mapMetric = e.target.value; renderMap(); });
   d3.select("#sc-focus").on("input", (e) => { state.focus = +e.target.value; renderSizing(); });
   d3.selectAll("#presets button").on("click", (e) => setEffect(+e.currentTarget.dataset.effect));
@@ -119,6 +138,7 @@ function setEffect(v) {
   d3.select("#sc-effect").property("value", v);
   d3.selectAll("#presets button").classed("active", function () { return +this.dataset.effect === v; });
   renderSizing();
+  renderRollout();
 }
 
 function setState(s, fromSelect = false) {
@@ -278,21 +298,92 @@ function renderSizing() {
     : `All ${fmtInt(k)} hospitals are included.`);
 
   // scenario
-  const gained = pool * (state.effect / 100);
+  document.getElementById("sizing").setAttribute("data-mode", state.mode);
   const inTimeBefore = 100 - p.delayed_share;
+  let gained, calc, cards;
+  if (state.mode === "effect") {
+    gained = pool * (state.effect / 100);
+    d3.select("#sc-effect-value").text(`${state.effect}%`);
+    calc = `How it's calculated: the ${fmtInt(k)} focus hospitals had ${fmtInt(Math.round(pool))} of the ${fmtInt(p.delayed)} missed-window patients nationally. ` +
+      `${fmtInt(Math.round(pool))} × ${state.effect}% = ${fmtInt(Math.round(gained))}. Illustrative only, not a clinical estimate or a claim about any product.`;
+    cards = [
+      { label: "More patients read within 45 min", value: `≈${fmtInt(Math.round(gained))}`, cls: "priority", sub: "per year" },
+      { label: "Per focus hospital", value: fmt1(gained / k), sub: "patients per year" },
+    ];
+  } else {
+    const bmValue = state.benchmark === "median" ? state.summary.op23.median : state.summary.op23.p75;
+    const below = focus.filter((d) => d.op23 < bmValue);
+    gained = d3.sum(below, (d) => d.op23_n * (bmValue - d.op23) / 100);
+    calc = `How it's calculated: ${fmtInt(below.length)} of the ${fmtInt(k)} focus hospitals read fewer than ${fmt0(bmValue)}% of stroke scans in time. ` +
+      `For each, patients × (benchmark − current share), summed: ${fmtInt(Math.round(gained))}. Hospitals already above the benchmark add nothing.`;
+    cards = [
+      { label: "More patients read within 45 min", value: `≈${fmtInt(Math.round(gained))}`, cls: "priority", sub: "per year" },
+      { label: "Focus hospitals below the benchmark", value: fmtInt(below.length), sub: `of ${fmtInt(k)}` },
+    ];
+  }
   const inTimeAfter = 100 - ((p.delayed - gained) / p.stroke_patients) * 100;
-  d3.select("#sc-effect-value").text(`${state.effect}%`);
-  const cards = [
-    { label: "More patients read within 45 min", value: `≈${fmtInt(Math.round(gained))}`, cls: "priority", sub: "per year" },
-    { label: "Per focus hospital", value: fmt1(gained / k), sub: "patients per year" },
-    { label: "Share of all stroke patients read in time", value: `${fmt1(inTimeBefore)}% → ${fmt1(inTimeAfter)}%`, sub: "nationally" },
-  ];
+  cards.push({ label: "Share of all stroke patients read in time", value: `${fmt1(inTimeBefore)}% → ${fmt1(inTimeAfter)}%`, sub: "nationally" });
   d3.select("#scenario-cards").selectAll(".mini").data(cards).join("div").attr("class", "mini")
     .html((d) => `<p class="label">${d.label}</p><p class="value ${d.cls || ""}">${d.value}</p><p class="sub">${d.sub}</p>`);
-  d3.select("#calc-note").text(
-    `How it's calculated: the ${fmtInt(k)} focus hospitals had ${fmtInt(Math.round(pool))} of the ${fmtInt(p.delayed)} missed-window patients nationally. ` +
-    `${fmtInt(Math.round(pool))} × ${state.effect}% = ${fmtInt(Math.round(gained))}. Illustrative only, not a clinical estimate or a claim about any product.`
-  );
+  d3.select("#calc-note").text(calc);
+}
+
+// ---------- rollout over time ----------
+function renderRollout() {
+  const Q = 8;
+  const n = state.ranked.length;
+  const eff = state.effect / 100;
+  const perHospitalQ = state.ranked.map((d) => (d.missed * eff) / 4);
+  const prefix = [0];
+  perHospitalQ.forEach((v, i) => prefix.push(prefix[i] + v));
+  let cum = 0;
+  const rows = d3.range(1, Q + 1).map((q) => {
+    const onboard = Math.min(q * state.rate, n);
+    const reached = prefix[onboard];
+    cum += reached;
+    return { q: `Q${q}`, onboard, reached, cum };
+  });
+
+  d3.select("#ro-rate-value").text(state.rate);
+  d3.select("#ro-effect-note").text(`Assumed effect: ${state.effect}% of each joined hospital's missed-window patients read in time (change it in the scenario above). A hospital counts from the quarter it joins.`);
+  const y1 = rows[3].cum;
+  const y2 = rows[7].cum;
+  d3.select("#rollout-cards").selectAll(".mini").data([
+    { label: "Hospitals joined after 2 years", value: fmtInt(rows[7].onboard) },
+    { label: "Patients reached in year 1", value: `≈${fmtInt(Math.round(y1))}` },
+    { label: "Patients reached over 2 years", value: `≈${fmtInt(Math.round(y2))}`, cls: "priority" },
+    { label: "Run rate by Q8", value: `≈${fmtInt(Math.round(rows[7].reached * 4))}`, sub: "patients a year" },
+  ]).join("div").attr("class", "mini")
+    .html((d) => `<p class="label">${d.label}</p><p class="value ${d.cls || ""}">${d.value}</p>${d.sub ? `<p class="sub">${d.sub}</p>` : ""}`);
+
+  const host = d3.select("#chart-rollout");
+  host.selectAll("*").remove();
+  const width = host.node().clientWidth;
+  const height = 300;
+  const m = { top: 24, right: 52, bottom: 32, left: 48 };
+  const x = d3.scaleBand().domain(rows.map((d) => d.q)).range([m.left, width - m.right]).padding(0.3);
+  const yBar = d3.scaleLinear().domain([0, d3.max(rows, (d) => d.reached) * 1.15 || 1]).range([height - m.bottom, m.top]).nice();
+  const yCum = d3.scaleLinear().domain([0, d3.max(rows, (d) => d.cum) * 1.1 || 1]).range([height - m.bottom, m.top]).nice();
+  const svg = host.append("svg").attr("width", width).attr("height", height);
+
+  svg.append("g").attr("class", "axis").attr("transform", `translate(0,${height - m.bottom})`).call(d3.axisBottom(x).tickSize(0));
+  svg.append("g").attr("class", "axis").attr("transform", `translate(${m.left},0)`).call(d3.axisLeft(yBar).ticks(4).tickFormat(d3.format("~s")));
+  svg.append("g").attr("class", "axis").attr("transform", `translate(${width - m.right},0)`).call(d3.axisRight(yCum).ticks(4).tickFormat(d3.format("~s")));
+  svg.append("text").attr("class", "axis-title").attr("x", m.left).attr("y", 12).text("Patients reached in the quarter (bars)");
+  svg.append("text").attr("class", "axis-title").attr("x", width - m.right).attr("y", 12).attr("text-anchor", "end").text("Cumulative (line)");
+
+  svg.append("g").selectAll("rect").data(rows).join("rect").attr("class", "bar-q")
+    .attr("x", (d) => x(d.q)).attr("width", x.bandwidth())
+    .attr("y", (d) => yBar(d.reached)).attr("height", (d) => yBar(0) - yBar(d.reached)).attr("rx", 3)
+    .on("mousemove", (e, d) => showTip(e, `<strong>${d.q}</strong><br>${fmtInt(d.onboard)} hospitals joined<br>≈${fmtInt(Math.round(d.reached))} patients reached this quarter<br>≈${fmtInt(Math.round(d.cum))} cumulative`))
+    .on("mouseleave", hideTip);
+  const line = d3.line().x((d) => x(d.q) + x.bandwidth() / 2).y((d) => yCum(d.cum));
+  svg.append("path").datum(rows).attr("class", "line-cum").attr("d", line);
+  svg.append("g").selectAll("circle").data(rows).join("circle").attr("class", "dot-cum")
+    .attr("cx", (d) => x(d.q) + x.bandwidth() / 2).attr("cy", (d) => yCum(d.cum)).attr("r", 3);
+  const last = rows[rows.length - 1];
+  svg.append("text").attr("class", "annot").attr("x", x(last.q) + x.bandwidth() / 2).attr("y", yCum(last.cum) - 8).attr("text-anchor", "end")
+    .text(`≈${fmtInt(Math.round(last.cum))} over 2 years`);
 }
 
 // Two 100% bars: share of hospitals vs share of missed-window patients, joined by a ribbon.

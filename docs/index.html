@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Where is the biggest opportunity to speed up stroke imaging?</title>
   <meta name="description" content="Opportunity analysis of stroke patients who miss the 45-minute scan-read window across US hospitals. Python pipeline on CMS public data + custom D3 dashboard.">
-  <link rel="stylesheet" href="css/style.css?v=6">
+  <link rel="stylesheet" href="css/style.css?v=7">
 </head>
 <body>
   <header class="hero">
@@ -18,26 +18,13 @@
   <main>
     <section class="kpis" id="kpis" aria-label="Key metrics"></section>
 
-    <section class="panel evidence" aria-labelledby="why-title">
-      <div class="panel-head">
-        <h2 id="why-title">Why the 45-minute window matters</h2>
-        <p class="sub">The read is the gate to treatment: clot-busting drugs and thrombectomy can't start until a scan rules out bleeding and shows what kind of stroke it is.</p>
-      </div>
-      <div class="evidence-grid">
-        <div class="fact"><p class="big">45 min</p><p>Stroke guidelines recommend that brain imaging be interpreted within 45 minutes of ED arrival. CMS measures exactly this as OP-23. <a href="https://www.qualityforum.org/Projects/n-r/Neurology/Measure_Worksheet_-_0661.aspx">NQF 0661</a></p></div>
-        <div class="fact"><p class="big">1.9M</p><p>Neurons lost per minute in a typical untreated large-vessel ischemic stroke. <a href="https://pubmed.ncbi.nlm.nih.gov/16339467/">Saver, <em>Stroke</em> 2006</a></p></div>
-        <div class="fact"><p class="big">+4%</p><p>Higher 1-year mortality risk for every 15 minutes longer from arrival to clot-busting treatment, in 61,426 Medicare patients. <a href="https://pubmed.ncbi.nlm.nih.gov/32484532/">Man et al., <em>JAMA</em> 2020</a></p></div>
-        <div class="fact"><p class="big">15 / 1,000</p><p>Fewer patients dying or discharged to hospice for every 15 minutes faster thrombectomy, per 1,000 treated. <a href="https://jamanetwork.com/journals/jama/fullarticle/2738288">Jahan et al., <em>JAMA</em> 2019</a></p></div>
-      </div>
-    </section>
-
     <section class="panel">
       <div class="panel-head row">
         <div>
           <h2>Where patients miss the window</h2>
           <p class="sub" id="map-sub"></p>
         </div>
-        <div class="toggle" role="tablist" aria-label="Map view">
+        <div class="toggle" id="view-toggle" role="tablist" aria-label="Map view">
           <button role="tab" data-view="states" class="active">US map</button>
           <button role="tab" data-view="hospitals">Hospitals</button>
         </div>
@@ -68,21 +55,66 @@
       <p class="ribbon-note" id="ribbon-note"></p>
 
       <div class="scenario-block">
-        <h3>What if part of these delays were avoided?</h3>
-        <p class="note">Choose how much you think an intervention could help: the share of these hospitals' missed-window patients who would instead get their scan read within 45 minutes. Published studies of AI stroke-triage tools range from no measurable change to treatment 10–30 minutes faster (<a href="https://pubmed.ncbi.nlm.nih.gov/37305764/">no change</a>, <a href="https://radiologybusiness.com/topics/artificial-intelligence/ai-powered-stroke-triage-software-meaningfully-reduces-treatment-times-randomized-trial-finds">11 min, RCT</a>, <a href="https://www.mdpi.com/2077-0383/14/4/1281">30 min</a>).</p>
+        <div class="panel-head row">
+          <h3>What if part of these delays were avoided?</h3>
+          <div class="toggle" id="mode-toggle" role="tablist" aria-label="Scenario type">
+            <button role="tab" data-mode="effect" class="active">Assume an effect</button>
+            <button role="tab" data-mode="benchmark">Close the gap to a benchmark</button>
+          </div>
+        </div>
+        <div class="mode mode-effect">
+          <p class="note">Choose how much you think an intervention could help: the share of these hospitals' missed-window patients who would instead get their scan read within 45 minutes. Part of each delay can happen before the scan (see <a href="#limits">limits</a>), so 100% isn't realistic. Published studies of AI stroke-triage tools range from no measurable change to treatment 10–30 minutes faster (<a href="https://pubmed.ncbi.nlm.nih.gov/37305764/">no change</a>, <a href="https://radiologybusiness.com/topics/artificial-intelligence/ai-powered-stroke-triage-software-meaningfully-reduces-treatment-times-randomized-trial-finds">11 min, RCT</a>, <a href="https://www.mdpi.com/2077-0383/14/4/1281">30 min</a>).</p>
+        </div>
+        <div class="mode mode-benchmark">
+          <p class="note">No assumption about any product: what if every focus hospital below a benchmark reached it? This works as a realistic ceiling, because other hospitals already perform at that level.</p>
+        </div>
         <div class="scenario-grid">
           <div class="scenario-controls">
-            <div class="presets" id="presets">
-              <button data-effect="10">Conservative · 10%</button>
-              <button data-effect="25" class="active">Moderate · 25%</button>
-              <button data-effect="50">Optimistic · 50%</button>
+            <div class="mode mode-effect">
+              <div class="presets" id="presets">
+                <button data-effect="10">Conservative · 10%</button>
+                <button data-effect="25" class="active">Moderate · 25%</button>
+                <button data-effect="50">Optimistic · 50%</button>
+              </div>
+              <label class="slider-label" for="sc-effect">Or set your own: <strong id="sc-effect-value">25%</strong></label>
+              <input type="range" id="sc-effect" min="0" max="100" step="5" value="25">
             </div>
-            <label class="slider-label" for="sc-effect">Or set your own: <strong id="sc-effect-value">25%</strong></label>
-            <input type="range" id="sc-effect" min="0" max="100" step="5" value="25">
+            <div class="mode mode-benchmark">
+              <div class="presets" id="benchmarks"></div>
+            </div>
           </div>
           <div class="mini-cards three" id="scenario-cards"></div>
         </div>
         <p class="note calc" id="calc-note"></p>
+      </div>
+    </section>
+
+    <section class="panel" id="rollout">
+      <div class="panel-head">
+        <h2>Rolling out over time</h2>
+        <p class="sub">If hospitals joined in rank order, a few each quarter, how many more stroke patients would get their scan read within 45 minutes? Uses the assumed effect from the scenario above.</p>
+      </div>
+      <div class="scenario-grid">
+        <div class="scenario-controls">
+          <label class="slider-label" for="ro-rate">Hospitals joining per quarter: <strong id="ro-rate-value">40</strong></label>
+          <input type="range" id="ro-rate" min="5" max="150" step="5" value="40">
+          <p class="note" id="ro-effect-note"></p>
+          <div class="mini-cards" id="rollout-cards"></div>
+        </div>
+        <div id="chart-rollout" class="chart" role="img" aria-label="Patients reached per quarter and cumulative"></div>
+      </div>
+    </section>
+
+    <section class="panel evidence" id="why" aria-labelledby="why-title">
+      <div class="panel-head">
+        <h2 id="why-title">Why the 45-minute window matters</h2>
+        <p class="sub">The read is the gate to treatment: clot-busting drugs and thrombectomy can't start until a scan rules out bleeding and shows what kind of stroke it is.</p>
+      </div>
+      <div class="evidence-grid">
+        <div class="fact"><p class="big">45 min</p><p>Stroke guidelines recommend that brain imaging be interpreted within 45 minutes of ED arrival. CMS measures exactly this as OP-23. <a href="https://www.qualityforum.org/Projects/n-r/Neurology/Measure_Worksheet_-_0661.aspx">NQF 0661</a></p></div>
+        <div class="fact"><p class="big">1.9M</p><p>Neurons lost per minute in a typical untreated large-vessel ischemic stroke. <a href="https://pubmed.ncbi.nlm.nih.gov/16339467/">Saver, <em>Stroke</em> 2006</a></p></div>
+        <div class="fact"><p class="big">+4%</p><p>Higher 1-year mortality risk for every 15 minutes longer from arrival to clot-busting treatment, in 61,426 Medicare patients. <a href="https://pubmed.ncbi.nlm.nih.gov/32484532/">Man et al., <em>JAMA</em> 2020</a></p></div>
+        <div class="fact"><p class="big">15 / 1,000</p><p>Fewer patients dying or discharged to hospice for every 15 minutes faster thrombectomy, per 1,000 treated. <a href="https://jamanetwork.com/journals/jama/fullarticle/2738288">Jahan et al., <em>JAMA</em> 2019</a></p></div>
       </div>
     </section>
 
@@ -98,8 +130,8 @@
       <section class="panel" id="limits">
         <div class="panel-head"><h2>What this data can't tell us</h2></div>
         <ul class="limits">
+          <li class="key"><strong>Door-to-read, not scan-to-read.</strong> OP-23 runs from ED arrival to interpretation. It can't separate waiting for the scanner from waiting for the read, so part of every missed window may sit before the scan, out of reach of any reading or triage tool.</li>
           <li><strong>Hospital-level only.</strong> CMS publishes one percentage per hospital, not patient records.</li>
-          <li><strong>Door-to-read, not scan-to-read.</strong> OP-23 runs from ED arrival to interpretation. It can't separate waiting for the scanner from waiting for the read.</li>
           <li><strong>Part of stroke care.</strong> It covers patients arriving within 2 hours of last known well with a head scan ordered.</li>
           <li><strong>No technology data.</strong> Nothing says which hospitals already use AI triage or any other tool.</li>
           <li><strong>Small denominators.</strong> Many hospitals have 11–20 patients a year, so their percentages move in big steps (8 of 12 = 67%).</li>
@@ -142,6 +174,6 @@
   <div class="tooltip" id="tooltip"></div>
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
-  <script src="js/main.js?v=6"></script>
+  <script src="js/main.js?v=7"></script>
 </body>
 </html>

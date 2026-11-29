@@ -132,3 +132,14 @@ footer { max-width: 1160px; margin: 0 auto; padding: 0 24px 40px; font-size: 13p
 .mini-cards.three { grid-template-columns: repeat(3, 1fr); margin: 0; }
 .mini .sub { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
 @media (max-width: 720px) { .mini-cards.three { grid-template-columns: 1fr; } }
+
+/* ---- round 5 ---- */
+#sizing[data-mode="effect"] .mode-benchmark,
+#sizing[data-mode="benchmark"] .mode-effect { display: none; }
+.scenario-block .panel-head.row { align-items: center; margin-bottom: 4px; }
+.scenario-block h3 { margin: 0; }
+.limits li.key { background: var(--priority-soft); border-radius: 8px; padding: 6px 10px; list-style-position: inside; margin-left: -18px; }
+.bar-q { fill: var(--priority); fill-opacity: .85; }
+.line-cum { fill: none; stroke: var(--ink); stroke-width: 2; }
+.dot-cum { fill: var(--ink); }
+.lead .why-line { display: block; font-size: 14px; color: var(--muted); margin-top: 6px; }
