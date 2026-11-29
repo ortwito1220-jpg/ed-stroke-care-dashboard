@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Where is the biggest opportunity to speed up stroke imaging?</title>
   <meta name="description" content="Opportunity analysis of stroke patients who miss the 45-minute scan-read window across US hospitals. Python pipeline on CMS public data + custom D3 dashboard.">
-  <link rel="stylesheet" href="css/style.css?v=5">
+  <link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body>
   <header class="hero">
@@ -34,48 +34,55 @@
     <section class="panel">
       <div class="panel-head row">
         <div>
-          <h2>Opportunity map</h2>
+          <h2>Where patients miss the window</h2>
           <p class="sub" id="map-sub"></p>
         </div>
         <div class="toggle" role="tablist" aria-label="Map view">
-          <button role="tab" data-view="hospitals" class="active">Hospitals</button>
-          <button role="tab" data-view="states">US map</button>
+          <button role="tab" data-view="states" class="active">US map</button>
+          <button role="tab" data-view="hospitals">Hospitals</button>
         </div>
       </div>
       <div class="controls">
         <label for="state-filter">Highlight state</label>
         <select id="state-filter"><option value="">All states</option></select>
-        <span class="view-hospitals legend"><span class="swatch priority"></span>Priority corner <span class="swatch other"></span>Other hospitals</span>
+        <span class="view-hospitals legend"><span class="swatch priority"></span>Focus area <span class="swatch other"></span>Other hospitals</span>
         <span class="view-states legend-group">
           <label for="map-metric">Color by</label>
           <select id="map-metric">
-            <option value="missed">Patients who missed the window</option>
-            <option value="share">Share who missed the window</option>
+            <option value="share" selected>Share who missed the window</option>
+            <option value="missed">Number of patients who missed the window</option>
           </select>
         </span>
       </div>
-      <div id="chart-map" class="chart tall" role="img" aria-label="Opportunity map"></div>
+      <div id="chart-map" class="chart tall" role="img" aria-label="Map of where stroke patients miss the 45-minute window"></div>
     </section>
 
     <section class="panel" id="sizing">
       <div class="panel-head">
-        <h2>Sizing the opportunity</h2>
-        <p class="sub">Rank hospitals by how many stroke patients miss the 45-minute window, then choose how far down the list to go. The curve shows how much of the national total that list covers.</p>
+        <h2>Where improvement would reach the most patients</h2>
+        <p class="sub">Hospitals are ranked by how many of their stroke patients missed the 45-minute window. A small group at the top of the list accounts for a large share of all missed windows.</p>
       </div>
-      <div class="sizing-grid">
-        <div>
-          <label class="slider-label" for="sc-focus">Target the top <strong id="sc-focus-value">20%</strong> of hospitals</label>
-          <input type="range" id="sc-focus" min="5" max="100" step="5" value="20">
-          <div class="mini-cards" id="sizing-cards"></div>
-          <h3>If an intervention moved some of these patients inside the window</h3>
-          <p class="note">The effect of any specific tool is unknown here, so this shows a range. Published studies of AI stroke-triage tools report anything from no measurable change to treatment 10–30 minutes faster (<a href="https://pubmed.ncbi.nlm.nih.gov/37305764/">no change</a>, <a href="https://radiologybusiness.com/topics/artificial-intelligence/ai-powered-stroke-triage-software-meaningfully-reduces-treatment-times-randomized-trial-finds">11 min, RCT</a>, <a href="https://www.mdpi.com/2077-0383/14/4/1281">30 min</a>).</p>
-          <table class="data-table sens" id="sens-table">
-            <thead><tr><th>Assumed effect</th><th class="num">More patients read in time</th><th class="num">Per hospital</th></tr></thead>
-            <tbody></tbody>
-          </table>
-          <p class="note calc" id="calc-note"></p>
+      <label class="slider-label" for="sc-focus">Focus on the top <strong id="sc-focus-value">20%</strong> of hospitals</label>
+      <input type="range" id="sc-focus" min="5" max="100" step="5" value="20">
+      <div id="chart-ribbon" class="chart ribbon" role="img" aria-label="Share of hospitals compared with share of patients who missed the window"></div>
+      <p class="ribbon-note" id="ribbon-note"></p>
+
+      <div class="scenario-block">
+        <h3>What if part of these delays were avoided?</h3>
+        <p class="note">Choose how much you think an intervention could help: the share of these hospitals' missed-window patients who would instead get their scan read within 45 minutes. Published studies of AI stroke-triage tools range from no measurable change to treatment 10–30 minutes faster (<a href="https://pubmed.ncbi.nlm.nih.gov/37305764/">no change</a>, <a href="https://radiologybusiness.com/topics/artificial-intelligence/ai-powered-stroke-triage-software-meaningfully-reduces-treatment-times-randomized-trial-finds">11 min, RCT</a>, <a href="https://www.mdpi.com/2077-0383/14/4/1281">30 min</a>).</p>
+        <div class="scenario-grid">
+          <div class="scenario-controls">
+            <div class="presets" id="presets">
+              <button data-effect="10">Conservative · 10%</button>
+              <button data-effect="25" class="active">Moderate · 25%</button>
+              <button data-effect="50">Optimistic · 50%</button>
+            </div>
+            <label class="slider-label" for="sc-effect">Or set your own: <strong id="sc-effect-value">25%</strong></label>
+            <input type="range" id="sc-effect" min="0" max="100" step="5" value="25">
+          </div>
+          <div class="mini-cards three" id="scenario-cards"></div>
         </div>
-        <div id="chart-curve" class="chart" role="img" aria-label="Concentration curve of patients who missed the window"></div>
+        <p class="note calc" id="calc-note"></p>
       </div>
     </section>
 
@@ -135,6 +142,6 @@
   <div class="tooltip" id="tooltip"></div>
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
-  <script src="js/main.js?v=5"></script>
+  <script src="js/main.js?v=6"></script>
 </body>
 </html>

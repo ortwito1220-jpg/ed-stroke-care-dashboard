@@ -6,11 +6,10 @@ const fmtInt = d3.format(",");
 const fmt0 = d3.format(".0f");
 const fmt1 = d3.format(".1f");
 const COLORS = { priority: "#e0662b", other: "#9aa3b2", accent: "#2f6fdd", ink: "#18202f", line: "#e4e7ed" };
-const EFFECTS = [10, 25, 50]; // assumed share of missed-window patients moved inside the window
 
 const state = {
   stroke: [], ranked: [], summary: null, meta: null,
-  selectedState: "", focus: 20, view: "hospitals", mapMetric: "missed", us: null,
+  selectedState: "", focus: 20, effect: 25, view: "states", mapMetric: "share", us: null,
 };
 
 const tip = d3.select("#tooltip");
@@ -72,13 +71,21 @@ function renderHeader() {
   d3.select("#data-period").text(`${periodText} · ${fmtInt(p.hospitals)} hospitals reporting · data refreshed ${state.meta.built_at.slice(0, 10)}`);
 }
 
+function focusArea() {
+  const medX = state.summary.op23.median;
+  const medY = d3.median(state.stroke, (d) => d.op23_n);
+  const rows = state.stroke.filter((d) => d.op23 < medX && d.op23_n > medY);
+  return { n: rows.length, share: (d3.sum(rows, (d) => d.missed) / state.summary.patients.delayed) * 100 };
+}
+
 function renderKpis() {
   const p = state.summary.patients;
+  const focus = focusArea();
   const cards = [
     { label: "Stroke patients in the measure", value: fmtInt(p.stroke_patients), note: `across ${fmtInt(p.hospitals)} hospitals` },
     { label: "Missed the 45-minute window", value: fmtInt(p.delayed), cls: "priority", note: `${fmt1(p.delayed_share)}% of stroke patients` },
     { label: "Held by the top 20% of hospitals", value: `${fmt0(p.concentration["20"])}%`, note: `top 30%: ${fmt0(p.concentration["30"])}% · top 50%: ${fmt0(p.concentration["50"])}%` },
-    { label: "Link to general ED crowding", value: "None", note: `correlation with median ED time: r = ${p.corr_op23_op18b}` },
+    { label: "Hospitals in the focus area", value: fmtInt(focus.n), note: `high volume, below-median timeliness · ${fmt0(focus.share)}% of missed windows` },
   ];
   d3.select("#kpis").selectAll(".kpi").data(cards).join("div").attr("class", "kpi")
     .html((d) => `<p class="label">${d.label}</p><p class="value ${d.cls || ""}">${d.value}</p><p class="note">${d.note}</p>`);
@@ -103,6 +110,15 @@ function setupControls() {
   });
   d3.select("#map-metric").on("change", (e) => { state.mapMetric = e.target.value; renderMap(); });
   d3.select("#sc-focus").on("input", (e) => { state.focus = +e.target.value; renderSizing(); });
+  d3.selectAll("#presets button").on("click", (e) => setEffect(+e.currentTarget.dataset.effect));
+  d3.select("#sc-effect").on("input", (e) => setEffect(+e.target.value));
+}
+
+function setEffect(v) {
+  state.effect = v;
+  d3.select("#sc-effect").property("value", v);
+  d3.selectAll("#presets button").classed("active", function () { return +this.dataset.effect === v; });
+  renderSizing();
 }
 
 function setState(s, fromSelect = false) {
@@ -121,7 +137,7 @@ function renderMap() {
 }
 
 function renderScatter() {
-  d3.select("#map-sub").text("Each circle is a hospital. Right = more stroke scans read within 45 minutes. Up = more stroke patients. Circle size = patients who missed the window. The shaded corner holds high-volume hospitals below the national median.");
+  d3.select("#map-sub").text(`Each circle is a hospital. Right = more stroke scans read within 45 minutes. Up = more stroke patients. Circle size = patients who missed the window. The shaded focus area holds high-volume hospitals below the national median. Read timeliness barely tracks overall ED crowding (r = ${state.summary.patients.corr_op23_op18b} with median ED time), so busy EDs are not automatically the slow ones.`);
   const host = d3.select("#chart-map");
   host.selectAll("*").remove();
   const width = host.node().clientWidth;
@@ -243,77 +259,83 @@ function hospitalTip(d) {
     (d.op18b != null ? `<br>Median ED time ${fmt0(d.op18b)} min` : "");
 }
 
-// ---------- sizing the opportunity ----------
+// ---------- where improvement reaches the most patients ----------
 function renderSizing() {
   const p = state.summary.patients;
-  const k = Math.max(1, Math.round((state.focus / 100) * state.ranked.length));
-  const target = state.ranked.slice(0, k);
-  const pool = d3.sum(target, (d) => d.missed);
-  const patients = d3.sum(target, (d) => d.op23_n);
-  const shareOfNational = (pool / p.delayed) * 100;
+  const n = state.ranked.length;
+  const k = Math.max(1, Math.round((state.focus / 100) * n));
+  const focus = state.ranked.slice(0, k);
+  const rest = state.ranked.slice(k);
+  const pool = d3.sum(focus, (d) => d.missed);
+  const coverage = (pool / p.delayed) * 100;
+  const avgFocus = pool / k;
+  const avgRest = rest.length ? d3.sum(rest, (d) => d.missed) / rest.length : 0;
 
   d3.select("#sc-focus-value").text(`${state.focus}%`);
-  const cards = [
-    { label: "Target hospitals", value: fmtInt(k) },
-    { label: "Stroke patients a year there", value: fmtInt(Math.round(patients)) },
-    { label: "Missed the window (addressable)", value: fmtInt(Math.round(pool)), cls: "priority" },
-    { label: "Share of the national total", value: `${fmt0(shareOfNational)}%` },
-  ];
-  d3.select("#sizing-cards").selectAll(".mini").data(cards).join("div").attr("class", "mini")
-    .html((d) => `<p class="label">${d.label}</p><p class="value ${d.cls || ""}">${d.value}</p>`);
+  renderRibbon({ k, n, pool, total: p.delayed, coverage });
+  d3.select("#ribbon-note").html(rest.length
+    ? `These ${fmtInt(k)} hospitals average <strong>${fmt1(avgFocus)}</strong> missed-window patients a year each, about <strong>${fmt1(avgFocus / avgRest)}×</strong> the ${fmt1(avgRest)} at the other hospitals.`
+    : `All ${fmtInt(k)} hospitals are included.`);
 
-  d3.select("#sens-table tbody").selectAll("tr").data(EFFECTS).join("tr").html((e) => {
-    const gained = pool * (e / 100);
-    return `<td>${e}% of them moved inside the window</td><td class="num"><strong>${fmtInt(Math.round(gained))}</strong></td><td class="num">${fmt1(gained / k)}</td>`;
-  });
+  // scenario
+  const gained = pool * (state.effect / 100);
+  const inTimeBefore = 100 - p.delayed_share;
+  const inTimeAfter = 100 - ((p.delayed - gained) / p.stroke_patients) * 100;
+  d3.select("#sc-effect-value").text(`${state.effect}%`);
+  const cards = [
+    { label: "More patients read within 45 min", value: `≈${fmtInt(Math.round(gained))}`, cls: "priority", sub: "per year" },
+    { label: "Per focus hospital", value: fmt1(gained / k), sub: "patients per year" },
+    { label: "Share of all stroke patients read in time", value: `${fmt1(inTimeBefore)}% → ${fmt1(inTimeAfter)}%`, sub: "nationally" },
+  ];
+  d3.select("#scenario-cards").selectAll(".mini").data(cards).join("div").attr("class", "mini")
+    .html((d) => `<p class="label">${d.label}</p><p class="value ${d.cls || ""}">${d.value}</p><p class="sub">${d.sub}</p>`);
   d3.select("#calc-note").text(
-    `How it's calculated: the ${fmtInt(k)} hospitals with the most missed-window patients hold ${fmtInt(Math.round(pool))} of the ${fmtInt(p.delayed)} nationally. ` +
-    `Each row multiplies that pool by the assumed effect.`
+    `How it's calculated: the ${fmtInt(k)} focus hospitals had ${fmtInt(Math.round(pool))} of the ${fmtInt(p.delayed)} missed-window patients nationally. ` +
+    `${fmtInt(Math.round(pool))} × ${state.effect}% = ${fmtInt(Math.round(gained))}. Illustrative only, not a clinical estimate or a claim about any product.`
   );
-  renderCurve(k);
 }
 
-function renderCurve(k) {
-  const host = d3.select("#chart-curve");
+// Two 100% bars: share of hospitals vs share of missed-window patients, joined by a ribbon.
+function renderRibbon({ k, n, pool, total, coverage }) {
+  const host = d3.select("#chart-ribbon");
   host.selectAll("*").remove();
   const width = host.node().clientWidth;
-  const height = 340;
-  const m = { top: 16, right: 20, bottom: 40, left: 48 };
-  const total = d3.sum(state.ranked, (d) => d.missed);
-  const n = state.ranked.length;
-  let cum = 0;
-  const pts = [{ px: 0, py: 0 }].concat(state.ranked.map((d, i) => { cum += d.missed; return { px: ((i + 1) / n) * 100, py: (cum / total) * 100 }; }));
-
+  const narrow = width < 560;
+  const m = { top: 8, right: 8, bottom: 8, left: narrow ? 8 : 190 };
+  const barH = 36;
+  const gap = 58;
+  const height = m.top + (narrow ? 18 : 0) + barH * 2 + gap + m.bottom + (narrow ? 18 : 0);
   const x = d3.scaleLinear().domain([0, 100]).range([m.left, width - m.right]);
-  const y = d3.scaleLinear().domain([0, 100]).range([height - m.bottom, m.top]);
   const svg = host.append("svg").attr("width", width).attr("height", height);
 
-  svg.append("g").attr("class", "axis").attr("transform", `translate(0,${height - m.bottom})`).call(d3.axisBottom(x).ticks(5).tickFormat((d) => `${d}%`));
-  svg.append("g").attr("class", "axis").attr("transform", `translate(${m.left},0)`).call(d3.axisLeft(y).ticks(5).tickFormat((d) => `${d}%`));
-  svg.append("text").attr("class", "axis-title").attr("x", width - m.right).attr("y", height - 6).attr("text-anchor", "end").text("Share of hospitals targeted, largest first →");
-  svg.append("text").attr("class", "axis-title").attr("transform", `translate(12,${m.top}) rotate(-90)`).attr("text-anchor", "end").text("Share of missed-window patients covered →");
+  const fh = (k / n) * 100;
+  const rows = [
+    { key: "h", label: "Hospitals", y: m.top + (narrow ? 18 : 0), split: fh,
+      inLabel: `${fmtInt(k)} hospitals · ${fmt0(fh)}%`, outLabel: `${fmtInt(n - k)} · ${fmt0(100 - fh)}%` },
+    { key: "p", label: "Patients who missed the window", y: m.top + (narrow ? 36 : 0) + barH + gap, split: coverage,
+      inLabel: `${fmtInt(Math.round(pool))} patients · ${fmt0(coverage)}%`, outLabel: `${fmtInt(Math.round(total - pool))} · ${fmt0(100 - coverage)}%` },
+  ];
+  const [top, bot] = rows;
 
-  svg.append("line").attr("class", "ref-line").attr("x1", x(0)).attr("y1", y(0)).attr("x2", x(100)).attr("y2", y(100));
-  svg.append("text").attr("class", "annot").attr("x", x(62)).attr("y", y(55)).attr("fill", "#9aa3b2").text("if delays were spread evenly");
+  // ribbons
+  svg.append("path").attr("fill", "#9aa3b2").attr("fill-opacity", 0.15)
+    .attr("d", `M${x(top.split)},${top.y + barH} L${x(100)},${top.y + barH} L${x(100)},${bot.y} L${x(bot.split)},${bot.y} Z`);
+  svg.append("path").attr("fill", COLORS.priority).attr("fill-opacity", 0.22)
+    .attr("d", `M${x(0)},${top.y + barH} L${x(top.split)},${top.y + barH} L${x(bot.split)},${bot.y} L${x(0)},${bot.y} Z`);
 
-  // shade the targeted part of the curve
-  const targeted = pts.filter((d) => d.px <= (k / n) * 100 + 1e-9);
-  svg.append("path").datum(pts).attr("fill", "#f6f7f9")
-    .attr("d", d3.area().x((d) => x(d.px)).y0(y(0)).y1((d) => y(d.py)));
-  svg.append("path").datum(targeted).attr("fill", "#fdf0e8")
-    .attr("d", d3.area().x((d) => x(d.px)).y0(y(0)).y1((d) => y(d.py)));
-  svg.append("path").datum(pts).attr("fill", "none").attr("stroke", COLORS.priority).attr("stroke-width", 2)
-    .attr("d", d3.line().x((d) => x(d.px)).y((d) => y(d.py)));
-
-  const fx = (k / n) * 100;
-  const fy = pts[k].py;
-  svg.append("line").attr("stroke", COLORS.ink).attr("stroke-dasharray", "2 2").attr("x1", x(fx)).attr("x2", x(fx)).attr("y1", y(0)).attr("y2", y(fy));
-  svg.append("line").attr("stroke", COLORS.ink).attr("stroke-dasharray", "2 2").attr("x1", x(0)).attr("x2", x(fx)).attr("y1", y(fy)).attr("y2", y(fy));
-  svg.append("circle").attr("cx", x(fx)).attr("cy", y(fy)).attr("r", 5).attr("fill", COLORS.priority);
-  const right = x(fx) > width * 0.6;
-  svg.append("text").attr("class", "annot priority")
-    .attr("x", x(fx) + (right ? -10 : 10)).attr("y", y(fy) + 18).attr("text-anchor", right ? "end" : "start")
-    .text(`${fmt0(fx)}% of hospitals → ${fmt0(fy)}% of missed-window patients`);
+  rows.forEach((r) => {
+    const g = svg.append("g");
+    if (narrow) g.append("text").attr("class", "ribbon-row").attr("x", m.left).attr("y", r.y - 6).text(r.label);
+    else g.append("text").attr("class", "ribbon-row").attr("x", m.left - 12).attr("y", r.y + barH / 2 + 4).attr("text-anchor", "end").text(r.label);
+    g.append("rect").attr("x", x(0)).attr("y", r.y).attr("width", x(r.split) - x(0)).attr("height", barH).attr("fill", COLORS.priority).attr("rx", 3);
+    g.append("rect").attr("x", x(r.split)).attr("y", r.y).attr("width", x(100) - x(r.split)).attr("height", barH).attr("fill", "#d5d9e0").attr("rx", 3);
+    const inFits = x(r.split) - x(0) > r.inLabel.length * 7 + 16;
+    g.append("text").attr("class", `ribbon-label${inFits ? "" : " dark"}`)
+      .attr("x", inFits ? x(0) + 10 : x(r.split) + 8).attr("y", r.y + barH / 2 + 4).text(r.inLabel);
+    if (x(100) - x(r.split) > r.outLabel.length * 7 + 16 + (inFits ? 0 : r.inLabel.length * 7 + 16)) {
+      g.append("text").attr("class", "ribbon-label dark").attr("x", x(100) - 10).attr("y", r.y + barH / 2 + 4).attr("text-anchor", "end").text(r.outLabel);
+    }
+  });
 }
 
 // ---------- states ----------
