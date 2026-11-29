@@ -1,0 +1,38 @@
+[
+ {
+  "key": "op23",
+  "cms_id": "OP-23",
+  "name": "Stroke imaging within 45 minutes",
+  "definition": "Share of ED patients with stroke symptoms (arriving within 2 hours of last known well) whose head CT or MRI was interpreted within 45 minutes of arrival.",
+  "unit": "%",
+  "better": "higher",
+  "source_field": "Score where Measure ID = OP_23"
+ },
+ {
+  "key": "op18b",
+  "cms_id": "OP-18b",
+  "name": "Median time in the ED",
+  "definition": "Median minutes from ED arrival to ED departure for patients discharged from the ED.",
+  "unit": "minutes",
+  "better": "lower",
+  "source_field": "Score where Measure ID = OP_18b"
+ },
+ {
+  "key": "op22",
+  "cms_id": "OP-22",
+  "name": "Left without being seen",
+  "definition": "Share of ED patients who left before being evaluated by a clinician.",
+  "unit": "%",
+  "better": "lower",
+  "source_field": "Score where Measure ID = OP_22"
+ },
+ {
+  "key": "edv",
+  "cms_id": "EDV",
+  "name": "ED volume",
+  "definition": "Annual ED volume category reported by the hospital (low, medium, high, very high).",
+  "unit": "category",
+  "better": null,
+  "source_field": "Score where Measure ID = EDV"
+ }
+]

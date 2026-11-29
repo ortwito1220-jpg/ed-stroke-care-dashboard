@@ -1,0 +1,26 @@
+{
+ "source": "CMS Provider Data Catalog - Timely and Effective Care - Hospital",
+ "dataset_id": "yv7e-xc69",
+ "download_url": "https://data.cms.gov/provider-data/sites/default/files/resources/0437b5494ac61507ad90f2af6b8085a7_1792599910/Timely_and_Effective_Care-Hospital.csv",
+ "dataset_modified": "2026-10-19",
+ "measure_periods": {
+  "EDV": {
+   "start_date": "01/01/2024",
+   "end_date": "12/31/2024"
+  },
+  "OP_18b": {
+   "start_date": "01/01/2025",
+   "end_date": "12/31/2025"
+  },
+  "OP_22": {
+   "start_date": "01/01/2024",
+   "end_date": "12/31/2024"
+  },
+  "OP_23": {
+   "start_date": "01/01/2025",
+   "end_date": "12/31/2025"
+  }
+ },
+ "hospitals": 4127,
+ "built_at": "2026-11-29T20:14:13+00:00"
+}

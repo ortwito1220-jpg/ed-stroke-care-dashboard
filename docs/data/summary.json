@@ -1,0 +1,340 @@
+{
+ "op23": {
+  "n": 1526,
+  "median": 73.5,
+  "p25": 60.0,
+  "p75": 84.0
+ },
+ "op18b": {
+  "n": 4077,
+  "median": 149.0,
+  "p25": 119.0,
+  "p75": 188.0
+ },
+ "op22": {
+  "n": 3806,
+  "median": 1.0,
+  "p25": 1.0,
+  "p75": 2.0
+ },
+ "by_state": [
+  {
+   "state": "AK",
+   "op23_median": 66.0,
+   "op23_hospitals": 4,
+   "op18b_median": 129.5
+  },
+  {
+   "state": "AL",
+   "op23_median": 71.0,
+   "op23_hospitals": 19,
+   "op18b_median": 149.0
+  },
+  {
+   "state": "AR",
+   "op23_median": 78.0,
+   "op23_hospitals": 27,
+   "op18b_median": 133.0
+  },
+  {
+   "state": "AZ",
+   "op23_median": 72.0,
+   "op23_hospitals": 39,
+   "op18b_median": 174.5
+  },
+  {
+   "state": "CA",
+   "op23_median": 78.5,
+   "op23_hospitals": 106,
+   "op18b_median": 174.0
+  },
+  {
+   "state": "CO",
+   "op23_median": 75.0,
+   "op23_hospitals": 27,
+   "op18b_median": 134.0
+  },
+  {
+   "state": "CT",
+   "op23_median": 83.5,
+   "op23_hospitals": 18,
+   "op18b_median": 194.0
+  },
+  {
+   "state": "DC",
+   "op23_median": null,
+   "op23_hospitals": 0,
+   "op18b_median": 324.0
+  },
+  {
+   "state": "DE",
+   "op23_median": 59.0,
+   "op23_hospitals": 4,
+   "op18b_median": 208.5
+  },
+  {
+   "state": "FL",
+   "op23_median": 75.0,
+   "op23_hospitals": 48,
+   "op18b_median": 149.0
+  },
+  {
+   "state": "GA",
+   "op23_median": 74.0,
+   "op23_hospitals": 59,
+   "op18b_median": 167.0
+  },
+  {
+   "state": "GU",
+   "op23_median": null,
+   "op23_hospitals": 0,
+   "op18b_median": 142.0
+  },
+  {
+   "state": "HI",
+   "op23_median": 64.5,
+   "op23_hospitals": 8,
+   "op18b_median": 131.5
+  },
+  {
+   "state": "IA",
+   "op23_median": 69.0,
+   "op23_hospitals": 22,
+   "op18b_median": 120.0
+  },
+  {
+   "state": "ID",
+   "op23_median": 70.0,
+   "op23_hospitals": 11,
+   "op18b_median": 124.5
+  },
+  {
+   "state": "IL",
+   "op23_median": 81.0,
+   "op23_hospitals": 52,
+   "op18b_median": 178.0
+  },
+  {
+   "state": "IN",
+   "op23_median": 80.0,
+   "op23_hospitals": 43,
+   "op18b_median": 138.0
+  },
+  {
+   "state": "KS",
+   "op23_median": 82.0,
+   "op23_hospitals": 18,
+   "op18b_median": 116.0
+  },
+  {
+   "state": "KY",
+   "op23_median": 71.0,
+   "op23_hospitals": 29,
+   "op18b_median": 143.0
+  },
+  {
+   "state": "LA",
+   "op23_median": 71.0,
+   "op23_hospitals": 34,
+   "op18b_median": 129.5
+  },
+  {
+   "state": "MA",
+   "op23_median": 67.0,
+   "op23_hospitals": 33,
+   "op18b_median": 211.0
+  },
+  {
+   "state": "MD",
+   "op23_median": 71.0,
+   "op23_hospitals": 26,
+   "op18b_median": 240.0
+  },
+  {
+   "state": "ME",
+   "op23_median": 61.0,
+   "op23_hospitals": 6,
+   "op18b_median": 155.0
+  },
+  {
+   "state": "MI",
+   "op23_median": 80.0,
+   "op23_hospitals": 51,
+   "op18b_median": 156.0
+  },
+  {
+   "state": "MN",
+   "op23_median": 75.0,
+   "op23_hospitals": 31,
+   "op18b_median": 126.5
+  },
+  {
+   "state": "MO",
+   "op23_median": 79.0,
+   "op23_hospitals": 43,
+   "op18b_median": 155.0
+  },
+  {
+   "state": "MS",
+   "op23_median": 73.0,
+   "op23_hospitals": 26,
+   "op18b_median": 125.0
+  },
+  {
+   "state": "MT",
+   "op23_median": 72.0,
+   "op23_hospitals": 6,
+   "op18b_median": 118.5
+  },
+  {
+   "state": "NC",
+   "op23_median": 71.0,
+   "op23_hospitals": 67,
+   "op18b_median": 184.0
+  },
+  {
+   "state": "ND",
+   "op23_median": 55.0,
+   "op23_hospitals": 3,
+   "op18b_median": 104.0
+  },
+  {
+   "state": "NE",
+   "op23_median": 64.0,
+   "op23_hospitals": 9,
+   "op18b_median": 116.5
+  },
+  {
+   "state": "NH",
+   "op23_median": 72.0,
+   "op23_hospitals": 9,
+   "op18b_median": 156.5
+  },
+  {
+   "state": "NJ",
+   "op23_median": 71.0,
+   "op23_hospitals": 19,
+   "op18b_median": 188.5
+  },
+  {
+   "state": "NM",
+   "op23_median": 41.0,
+   "op23_hospitals": 13,
+   "op18b_median": 162.5
+  },
+  {
+   "state": "NV",
+   "op23_median": 59.0,
+   "op23_hospitals": 10,
+   "op18b_median": 147.0
+  },
+  {
+   "state": "NY",
+   "op23_median": 75.0,
+   "op23_hospitals": 45,
+   "op18b_median": 207.0
+  },
+  {
+   "state": "OH",
+   "op23_median": 78.5,
+   "op23_hospitals": 78,
+   "op18b_median": 156.0
+  },
+  {
+   "state": "OK",
+   "op23_median": 75.0,
+   "op23_hospitals": 22,
+   "op18b_median": 122.0
+  },
+  {
+   "state": "OR",
+   "op23_median": 74.5,
+   "op23_hospitals": 30,
+   "op18b_median": 161.0
+  },
+  {
+   "state": "PA",
+   "op23_median": 75.5,
+   "op23_hospitals": 58,
+   "op18b_median": 186.0
+  },
+  {
+   "state": "PR",
+   "op23_median": 61.5,
+   "op23_hospitals": 2,
+   "op18b_median": 272.0
+  },
+  {
+   "state": "RI",
+   "op23_median": 62.0,
+   "op23_hospitals": 5,
+   "op18b_median": 217.5
+  },
+  {
+   "state": "SC",
+   "op23_median": 78.0,
+   "op23_hospitals": 30,
+   "op18b_median": 158.0
+  },
+  {
+   "state": "SD",
+   "op23_median": 50.0,
+   "op23_hospitals": 3,
+   "op18b_median": 114.5
+  },
+  {
+   "state": "TN",
+   "op23_median": 73.0,
+   "op23_hospitals": 37,
+   "op18b_median": 160.5
+  },
+  {
+   "state": "TX",
+   "op23_median": 71.0,
+   "op23_hospitals": 120,
+   "op18b_median": 139.0
+  },
+  {
+   "state": "UT",
+   "op23_median": 68.0,
+   "op23_hospitals": 20,
+   "op18b_median": 131.5
+  },
+  {
+   "state": "VA",
+   "op23_median": 73.0,
+   "op23_hospitals": 46,
+   "op18b_median": 162.5
+  },
+  {
+   "state": "VT",
+   "op23_median": 81.5,
+   "op23_hospitals": 2,
+   "op18b_median": 166.0
+  },
+  {
+   "state": "WA",
+   "op23_median": 61.0,
+   "op23_hospitals": 37,
+   "op18b_median": 165.0
+  },
+  {
+   "state": "WI",
+   "op23_median": 77.0,
+   "op23_hospitals": 45,
+   "op18b_median": 135.0
+  },
+  {
+   "state": "WV",
+   "op23_median": 54.0,
+   "op23_hospitals": 20,
+   "op18b_median": 146.5
+  },
+  {
+   "state": "WY",
+   "op23_median": 43.0,
+   "op23_hospitals": 6,
+   "op18b_median": 119.0
+  }
+ ]
+}
