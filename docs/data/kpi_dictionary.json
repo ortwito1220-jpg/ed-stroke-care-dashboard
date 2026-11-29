@@ -2,11 +2,29 @@
  {
   "key": "op23",
   "cms_id": "OP-23",
-  "name": "Stroke imaging within 45 minutes",
-  "definition": "Share of ED patients with stroke symptoms (arriving within 2 hours of last known well) whose head CT or MRI was interpreted within 45 minutes of arrival.",
+  "name": "Stroke scans read within 45 minutes",
+  "definition": "Share of ED stroke patients (arriving within 2 hours of last known well, with a head CT or MRI ordered) whose scan was interpreted within 45 minutes of arrival.",
   "unit": "%",
   "better": "higher",
   "source_field": "Score where Measure ID = OP_23"
+ },
+ {
+  "key": "op23_n",
+  "cms_id": "OP-23 sample",
+  "name": "Stroke patients in the measure",
+  "definition": "Number of patients in the hospital's OP-23 measure population for the reporting period.",
+  "unit": "patients",
+  "better": null,
+  "source_field": "Sample where Measure ID = OP_23"
+ },
+ {
+  "key": "op23_delayed",
+  "cms_id": "Derived",
+  "name": "Delayed stroke reads",
+  "definition": "Estimated stroke patients whose scan was not read within 45 minutes: patients \u00d7 (1 \u2212 OP-23 share). The main ranking metric for opportunity.",
+  "unit": "patients",
+  "better": "lower",
+  "source_field": "op23_n \u00d7 (1 \u2212 op23 / 100)"
  },
  {
   "key": "op18b",

@@ -114,6 +114,9 @@ def reshape(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     # keep hospitals that report at least one numeric ED timing measure
     numeric = [k for k in ("op23", "op18b", "op22") if k in wide.columns]
     wide = wide.dropna(subset=numeric, how="all")
+
+    # derived: stroke patients whose scan was NOT read within 45 minutes
+    wide["op23_delayed"] = (wide["op23_n"] * (1 - wide["op23"] / 100)).round(1)
     return wide, periods
 
 
@@ -130,13 +133,35 @@ def summarize(wide: pd.DataFrame) -> dict:
         }
 
     out = {k: stats(wide[k]) for k in ("op23", "op18b", "op22") if k in wide.columns}
+
+    s = wide.dropna(subset=["op23", "op23_n"]).sort_values("op23_delayed", ascending=False)
+    patients = float(s["op23_n"].sum())
+    delayed = float(s["op23_delayed"].sum())
+    cum = s["op23_delayed"].cumsum() / delayed
+    out["patients"] = {
+        "hospitals": int(len(s)),
+        "stroke_patients": round(patients),
+        "delayed": round(delayed),
+        "delayed_share": round(delayed / patients * 100, 1),
+        # share of all delayed reads held by the top X% of hospitals
+        "concentration": {
+            str(q): round(float(cum.iloc[max(int(len(s) * q / 100) - 1, 0)]) * 100, 1)
+            for q in (10, 20, 30, 50)
+        },
+        "corr_op23_op18b": round(float(s[["op23", "op18b"]].corr().iloc[0, 1]), 2),
+    }
+
     by_state = (
-        wide.groupby("state")
-        .agg(op23_median=("op23", "median"), op23_hospitals=("op23", "count"),
-             op18b_median=("op18b", "median"))
+        s.groupby("state")
+        .agg(hospitals=("op23", "count"), patients=("op23_n", "sum"),
+             delayed=("op23_delayed", "sum"), op23_median=("op23", "median"))
         .reset_index()
     )
-    out["by_state"] = json.loads(by_state.to_json(orient="records"))
+    by_state["delayed_share"] = (by_state["delayed"] / by_state["patients"] * 100).round(1)
+    by_state["delayed"] = by_state["delayed"].round(1)
+    out["by_state"] = json.loads(
+        by_state.sort_values("delayed", ascending=False).to_json(orient="records")
+    )
     return out
 
 

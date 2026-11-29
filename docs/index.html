@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Stroke imaging & ED timeliness across US hospitals</title>
-  <meta name="description" content="How fast do US emergency departments get stroke patients imaged and read? A Python + D3 dashboard on CMS public data.">
+  <title>Where is the biggest opportunity to speed up stroke imaging?</title>
+  <meta name="description" content="Opportunity analysis of delayed stroke scan reads across US hospitals. Python pipeline on CMS public data + custom D3 dashboard.">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <header class="hero">
-    <p class="eyebrow">US hospitals · CMS public data</p>
-    <h1>How fast are suspected strokes imaged in US emergency departments?</h1>
+    <p class="eyebrow">Opportunity analysis · US hospitals · CMS public data</p>
+    <h1>Where is the biggest opportunity to speed up stroke imaging?</h1>
     <p class="lead" id="headline">Loading data…</p>
     <p class="meta" id="data-period"></p>
   </header>
@@ -20,35 +20,87 @@
 
     <section class="panel">
       <div class="panel-head">
-        <h2>Hospitals by share of stroke scans read within 45 minutes</h2>
-        <p class="sub">Each hospital is one dot. Higher is better.</p>
+        <h2>Opportunity map</h2>
+        <p class="sub">Each circle is a hospital. Right = more stroke scans read within 45 minutes. Up = more stroke patients. Circle size = delayed reads. The shaded corner holds high-volume hospitals below the national median.</p>
       </div>
       <div class="controls">
-        <label for="threshold">Benchmark: <strong id="threshold-value">75%</strong></label>
-        <input type="range" id="threshold" min="50" max="100" step="1" value="75">
-        <span id="threshold-count" class="pill"></span>
+        <label for="state-filter">Highlight state</label>
+        <select id="state-filter"><option value="">All states</option></select>
+        <span class="legend"><span class="swatch priority"></span>Priority corner <span class="swatch other"></span>Other hospitals</span>
       </div>
-      <div id="chart-distribution" class="chart" role="img" aria-label="Distribution of hospitals on OP-23"></div>
+      <div id="chart-map" class="chart tall" role="img" aria-label="Scatter plot of hospitals by stroke read compliance and stroke volume"></div>
     </section>
+
+    <div class="grid-2">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Delayed reads are concentrated</h2>
+          <p class="sub">Hospitals ranked by delayed reads, largest first. How much of the national total is covered as you go down the list.</p>
+        </div>
+        <div id="chart-curve" class="chart" role="img" aria-label="Concentration curve of delayed stroke reads"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Delayed reads by state</h2>
+          <p class="sub">Top 12 states by delayed stroke reads. Label = share of the state's stroke patients delayed.</p>
+        </div>
+        <div id="chart-states" class="chart" role="img" aria-label="Bar chart of delayed stroke reads by state"></div>
+      </section>
+    </div>
 
     <section class="panel" id="scenario">
       <div class="panel-head">
-        <h2>Scenario: faster image reading</h2>
-        <p class="sub">Illustrative only — not a clinical estimate.</p>
+        <h2>Scenario: faster reads at the top of the list</h2>
+        <p class="sub">Illustrative only. Not a clinical estimate and not a claim about any product.</p>
       </div>
-      <div id="chart-scenario" class="chart placeholder">Scenario view coming next.</div>
+      <div class="scenario-grid">
+        <div class="scenario-controls">
+          <label for="sc-focus">Focus on the top <strong id="sc-focus-value">20%</strong> of hospitals by delayed reads</label>
+          <input type="range" id="sc-focus" min="5" max="100" step="5" value="20">
+          <label for="sc-lift">Share of their delayed reads brought within 45 minutes: <strong id="sc-lift-value">30%</strong></label>
+          <input type="range" id="sc-lift" min="5" max="100" step="5" value="30">
+          <p class="scenario-out" id="sc-out"></p>
+        </div>
+        <div id="chart-scenario" class="chart short" role="img" aria-label="Before and after bars for the scenario"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Hospitals with the most delayed stroke reads</h2>
+        <p class="sub" id="table-sub">Top 25. Filtered by the highlighted state when one is selected.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="hospital-table">
+          <thead><tr><th>#</th><th>Hospital</th><th>State</th><th class="num">Stroke patients</th><th class="num">Read ≤45 min</th><th class="num">Delayed reads</th><th class="num">Median ED time</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="limits">
+      <div class="panel-head"><h2>What this data can't tell us</h2></div>
+      <ul class="limits">
+        <li><strong>Hospital-level only.</strong> CMS publishes one percentage per hospital, not patient records.</li>
+        <li><strong>Door-to-read, not scan-to-read.</strong> OP-23 runs from ED arrival to interpretation. It can't separate time waiting for the scanner from time waiting for the read.</li>
+        <li><strong>Only part of stroke care.</strong> The measure covers patients arriving within 2 hours of last known well with a head scan ordered.</li>
+        <li><strong>No technology data.</strong> The data doesn't say which hospitals already use AI triage or any other tool.</li>
+        <li><strong>Small denominators.</strong> Many hospitals have 11–20 patients a year, so their percentages move in big steps (8 of 12 = 67%).</li>
+        <li><strong>Delayed reads are estimated</strong> as patients × (1 − share read in time), using CMS's rounded percentages.</li>
+      </ul>
     </section>
 
     <section class="panel" id="method">
-      <div class="panel-head">
-        <h2>How this is built</h2>
-      </div>
-      <p>A scheduled GitHub Actions job downloads the CMS <em>Timely and Effective Care – Hospital</em> file, a Python step keeps the emergency-department measures and reshapes them to one row per hospital, and this page draws the results with D3.</p>
+      <div class="panel-head"><h2>How this is built</h2></div>
+      <p>A scheduled GitHub Actions job downloads the CMS <em>Timely and Effective Care – Hospital</em> file. A Python step keeps the emergency-department measures, reshapes them to one row per hospital and computes the opportunity metrics. This page draws them with D3.</p>
       <h3>KPI dictionary</h3>
-      <table class="kpi-table" id="kpi-dictionary">
-        <thead><tr><th>Metric</th><th>CMS ID</th><th>Definition</th><th>Unit</th><th>Better</th></tr></thead>
-        <tbody></tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="data-table" id="kpi-dictionary">
+          <thead><tr><th>Metric</th><th>Source</th><th>Definition</th><th>Unit</th><th>Better</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
     </section>
   </main>
 
@@ -56,6 +108,7 @@
     <p>Built by <a href="https://www.linkedin.com/in/or-shilo">Or Shilo</a> · <a href="https://github.com/ortwito1220-jpg/ed-stroke-care-dashboard">Code on GitHub</a> · Source: <a href="https://data.cms.gov/provider-data/dataset/yv7e-xc69">CMS Provider Data Catalog</a></p>
   </footer>
 
+  <div class="tooltip" id="tooltip"></div>
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <script src="js/main.js"></script>
 </body>
