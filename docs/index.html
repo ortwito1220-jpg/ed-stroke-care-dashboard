@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Where is the biggest opportunity to speed up stroke imaging?</title>
   <meta name="description" content="Opportunity analysis of stroke patients who miss the 45-minute scan-read window across US hospitals. Python pipeline on CMS public data + custom D3 dashboard.">
-  <link rel="stylesheet" href="css/style.css?v=8">
+  <link rel="stylesheet" href="css/style.css?v=9">
 </head>
 <body>
   <header class="hero">
@@ -85,21 +85,19 @@
       </div>
     </section>
 
-    <section class="panel" id="rollout">
-      <div class="panel-head">
-        <h2>Reaching hospitals over time</h2>
-        <p class="sub">Suppose an improvement program reaches a few new hospitals each quarter, starting with those that have the most missed windows. How many more stroke patients would get their scan read in time?</p>
-      </div>
+    <details class="panel collapsible" id="rollout">
+      <summary><h2>Planning a rollout: results quarter by quarter</h2><span class="hint">Show plan</span></summary>
+      <p class="sub">Choose how many hospitals start each quarter. The plan starts with the hospitals that have the most missed windows, and each hospital avoids the share of delays set in the scenario above. The chart shows how many more stroke patients get their scan read in time, each quarter and in total over two years.</p>
       <div class="scenario-grid">
         <div class="scenario-controls">
-          <label class="slider-label" for="ro-rate">New hospitals reached per quarter: <strong id="ro-rate-value">40</strong></label>
+          <label class="slider-label" for="ro-rate">Hospitals starting each quarter: <strong id="ro-rate-value">40</strong></label>
           <input type="range" id="ro-rate" min="5" max="150" step="5" value="40">
           <p class="note" id="ro-effect-note"></p>
           <div class="mini-cards" id="rollout-cards"></div>
         </div>
         <div id="chart-rollout" class="chart" role="img" aria-label="Patients reached per quarter and cumulative"></div>
       </div>
-    </section>
+    </details>
 
     <section class="panel evidence" id="why" aria-labelledby="why-title">
       <div class="panel-head">
@@ -168,6 +166,6 @@
   <div class="tooltip" id="tooltip"></div>
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
-  <script src="js/main.js?v=8"></script>
+  <script src="js/main.js?v=9"></script>
 </body>
 </html>

@@ -127,6 +127,8 @@ function setupControls() {
       renderSizing();
     });
   d3.select("#ro-rate").on("input", (e) => { state.rate = +e.target.value; renderRollout(); });
+  // charts inside collapsed sections have no width until opened
+  d3.select("#rollout").on("toggle", (e) => { if (e.target.open) renderRollout(); });
   d3.select("#map-metric").on("change", (e) => { state.mapMetric = e.target.value; renderMap(); });
   d3.select("#sc-focus").on("input", (e) => { state.focus = +e.target.value; renderSizing(); });
   d3.selectAll(".marks span").on("click", (e) => setEffect(+e.currentTarget.dataset.effect))
@@ -329,6 +331,7 @@ function renderSizing() {
 
 // ---------- rollout over time ----------
 function renderRollout() {
+  if (!document.getElementById("rollout").open) return;
   const Q = 8;
   const n = state.ranked.length;
   const eff = state.effect / 100;
@@ -344,11 +347,11 @@ function renderRollout() {
   });
 
   d3.select("#ro-rate-value").text(state.rate);
-  d3.select("#ro-effect-note").text(`Uses the ${state.effect}% assumption from the scenario above. A hospital counts from the quarter it is reached.`);
+  d3.select("#ro-effect-note").text(`Assumes each hospital avoids ${state.effect}% of its delays (set in the scenario above), starting from the quarter it begins.`);
   const y1 = rows[3].cum;
   const y2 = rows[7].cum;
   d3.select("#rollout-cards").selectAll(".mini").data([
-    { label: "Hospitals reached after 2 years", value: fmtInt(rows[7].onboard) },
+    { label: "Hospitals started after 2 years", value: fmtInt(rows[7].onboard) },
     { label: "Patients reached in year 1", value: `≈${fmtInt(Math.round(y1))}` },
     { label: "Patients reached over 2 years", value: `≈${fmtInt(Math.round(y2))}`, cls: "priority" },
     { label: "Run rate by Q8", value: `≈${fmtInt(Math.round(rows[7].reached * 4))}`, sub: "patients a year" },
@@ -374,7 +377,7 @@ function renderRollout() {
   svg.append("g").selectAll("rect").data(rows).join("rect").attr("class", "bar-q")
     .attr("x", (d) => x(d.q)).attr("width", x.bandwidth())
     .attr("y", (d) => yBar(d.reached)).attr("height", (d) => yBar(0) - yBar(d.reached)).attr("rx", 3)
-    .on("mousemove", (e, d) => showTip(e, `<strong>${d.q}</strong><br>${fmtInt(d.onboard)} hospitals reached so far<br>≈${fmtInt(Math.round(d.reached))} patients reached this quarter<br>≈${fmtInt(Math.round(d.cum))} cumulative`))
+    .on("mousemove", (e, d) => showTip(e, `<strong>${d.q}</strong><br>${fmtInt(d.onboard)} hospitals started so far<br>≈${fmtInt(Math.round(d.reached))} patients reached this quarter<br>≈${fmtInt(Math.round(d.cum))} cumulative`))
     .on("mouseleave", hideTip);
   const line = d3.line().x((d) => x(d.q) + x.bandwidth() / 2).y((d) => yCum(d.cum));
   svg.append("path").datum(rows).attr("class", "line-cum").attr("d", line);
