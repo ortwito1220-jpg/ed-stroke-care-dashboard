@@ -10,7 +10,7 @@
   <meta property="og:image" content="https://ortwito1220-jpg.github.io/ed-stroke-care-dashboard/assets/dashboard-overview.png">
   <meta property="og:url" content="https://ortwito1220-jpg.github.io/ed-stroke-care-dashboard/">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="css/style.css?v=10">
+  <link rel="stylesheet" href="css/style.css?v=11">
 </head>
 <body>
   <header class="hero">
@@ -143,6 +143,7 @@
     <details class="panel collapsible">
       <summary><h2>Hospitals with the most patients missing the window</h2><span class="hint">Show list</span></summary>
       <p class="sub" id="table-sub"></p>
+      <p class="scroll-hint">Swipe the table sideways to see all columns →</p>
       <div class="table-wrap">
         <table class="data-table" id="hospital-table">
           <thead><tr><th>#</th><th>Hospital</th><th>State</th><th class="num">Stroke patients</th><th class="num">Read ≤45 min</th><th class="num">Missed the window</th><th class="num">Median ED time</th></tr></thead>
@@ -155,6 +156,7 @@
       <summary><h2>How this is built</h2><span class="hint">Show details</span></summary>
       <p>A scheduled GitHub Actions job downloads the CMS <em>Timely and Effective Care – Hospital</em> file. A Python step keeps the emergency-department measures, reshapes them to one row per hospital and computes the opportunity metrics. This page draws them with D3.</p>
       <h3>KPI dictionary</h3>
+      <p class="scroll-hint">Swipe the table sideways to see all columns →</p>
       <div class="table-wrap">
         <table class="data-table" id="kpi-dictionary">
           <thead><tr><th>Metric</th><th>Source</th><th>Definition</th><th>Unit</th><th>Better</th></tr></thead>
@@ -171,6 +173,6 @@
   <div class="tooltip" id="tooltip"></div>
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
-  <script src="js/main.js?v=10"></script>
+  <script src="js/main.js?v=11"></script>
 </body>
 </html>

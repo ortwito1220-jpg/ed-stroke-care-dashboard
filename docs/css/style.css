@@ -161,3 +161,30 @@ details.fine > summary { font-size: 12px; color: var(--accent); cursor: pointer;
 .mini-cards.two { grid-template-columns: repeat(2, 1fr); margin: 0; }
 .mini .value { white-space: nowrap; }
 @media (max-width: 720px) { .mini-cards.two { grid-template-columns: 1fr; } }
+
+/* ---- phones and small tablets (desktop layout unchanged) ---- */
+.scroll-hint { display: none; }
+@media (max-width: 720px) {
+  .scenario-block .scenario-grid { grid-template-columns: 1fr; }
+  .legend-group { margin-left: 0; }
+}
+@media (max-width: 600px) {
+  .hero { padding: 28px 16px 8px; }
+  .lead { font-size: 16px; }
+  main { padding: 8px 12px 32px; gap: 14px; }
+  .panel { padding: 16px 14px; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .kpi { padding: 12px; }
+  .kpi .label { font-size: 12px; }
+  .kpi .value { font-size: 22px; }
+  .chart.tall { min-height: 0; }
+  .toggle button { padding: 8px 16px; font-size: 14px; }
+  .controls select, .legend-group select { padding: 6px 8px; }
+  input[type=range] { height: 28px; }
+  .grid-2 { gap: 14px; }
+  #hospital-table { min-width: 600px; }
+  #hospital-table td:nth-child(2) { min-width: 190px; }
+  #kpi-dictionary { min-width: 640px; }
+  .table-wrap { margin: 0 -14px; padding: 0 14px; }
+  .scroll-hint { display: block; font-size: 12px; color: var(--muted); margin: 0 0 6px; }
+}

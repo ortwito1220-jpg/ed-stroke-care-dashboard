@@ -12,6 +12,8 @@ const state = {
   selectedState: "", focus: 20, effect: 25, mode: "effect", benchmark: "median", rate: 40, view: "states", mapMetric: "share", us: null,
 };
 
+const isPhone = () => window.innerWidth <= 600;
+
 const tip = d3.select("#tooltip");
 const showTip = (e, html) => tip.style("opacity", 1).style("left", `${e.clientX + 14}px`).style("top", `${e.clientY - 12}px`).html(html);
 const hideTip = () => tip.style("opacity", 0);
@@ -164,8 +166,9 @@ function renderScatter() {
   const host = d3.select("#chart-map");
   host.selectAll("*").remove();
   const width = host.node().clientWidth;
-  const height = 460;
-  const m = { top: 16, right: 24, bottom: 44, left: 56 };
+  const phone = isPhone();
+  const height = phone ? 380 : 460;
+  const m = phone ? { top: 16, right: 22, bottom: 44, left: 44 } : { top: 16, right: 24, bottom: 44, left: 56 };
   const data = state.stroke;
   const medX = state.summary.op23.median;
   const medY = d3.median(data, (d) => d.op23_n);
@@ -173,7 +176,7 @@ function renderScatter() {
   const x = d3.scaleLinear().domain([0, 100]).range([m.left, width - m.right]);
   const y = d3.scaleLog().domain([d3.min(data, (d) => d.op23_n) * 0.92, d3.max(data, (d) => d.op23_n) * 1.15]).range([height - m.bottom, m.top]);
   const yTicks = [10, 20, 50, 100, 200, 500].filter((t) => t >= y.domain()[0] && t <= y.domain()[1]);
-  const r = d3.scaleSqrt().domain([0, d3.max(data, (d) => d.missed)]).range([1.5, 16]);
+  const r = d3.scaleSqrt().domain([0, d3.max(data, (d) => d.missed)]).range([1.5, phone ? 12 : 16]);
   const isPriority = (d) => d.op23 < medX && d.op23_n > medY;
 
   const svg = host.append("svg").attr("width", width).attr("height", height);
@@ -181,10 +184,10 @@ function renderScatter() {
   svg.append("rect").attr("x", x(0)).attr("y", y.range()[1]).attr("width", x(medX) - x(0)).attr("height", y(medY) - y.range()[1])
     .attr("fill", "#fdf0e8");
   svg.append("text").attr("class", "annot priority").attr("x", x(0) + 8).attr("y", m.top + 16)
-    .text("High volume, below-median timeliness");
+    .text(phone ? "High volume, below median" : "High volume, below-median timeliness");
 
   svg.append("g").attr("class", "axis").attr("transform", `translate(0,${height - m.bottom})`)
-    .call(d3.axisBottom(x).ticks(10).tickFormat((d) => `${d}%`));
+    .call(d3.axisBottom(x).ticks(phone ? 5 : 10).tickFormat((d) => `${d}%`));
   svg.append("g").attr("class", "axis").attr("transform", `translate(${m.left},0)`)
     .call(d3.axisLeft(y).tickValues(yTicks).tickFormat(d3.format("d")));
   svg.append("text").attr("class", "axis-title").attr("x", width - m.right).attr("y", height - 8).attr("text-anchor", "end")
@@ -193,7 +196,8 @@ function renderScatter() {
     .text("Stroke patients per year (log scale) →");
 
   svg.append("line").attr("class", "ref-line").attr("x1", x(medX)).attr("x2", x(medX)).attr("y1", m.top).attr("y2", height - m.bottom);
-  svg.append("text").attr("class", "annot").attr("x", x(medX) + 4).attr("y", m.top + 32).text(`national median: ${fmt0(medX)}%`);
+  svg.append("text").attr("class", "annot").attr("x", phone ? x(medX) - 4 : x(medX) + 4).attr("y", m.top + 32)
+    .attr("text-anchor", phone ? "end" : "start").text(`${phone ? "median" : "national median"}: ${fmt0(medX)}%`);
   svg.append("line").attr("class", "ref-line").attr("x1", m.left).attr("x2", width - m.right).attr("y1", y(medY)).attr("y2", y(medY));
   svg.append("text").attr("class", "annot").attr("x", m.left + 4).attr("y", y(medY) + 14).text(`median volume: ${fmt0(medY)} patients`);
 
@@ -208,7 +212,8 @@ function renderScatter() {
     .on("mousemove", (e, d) => showTip(e, hospitalTip(d)))
     .on("mouseleave", hideTip);
 
-  const labelled = (sel ? dots.filter((d) => d.state === sel) : dots).slice(0, 3);
+  // On phones names don't fit beside the circles; tap a circle for its details instead.
+  const labelled = phone ? [] : (sel ? dots.filter((d) => d.state === sel) : dots).slice(0, 3);
   svg.append("g").selectAll("text").data(labelled).join("text").attr("class", "annot")
     .attr("x", (d) => x(d.op23) + r(d.missed) + 4).attr("y", (d) => y(d.op23_n) + 4)
     .text((d) => `${titleCase(d.name)} (${d.state})`);
@@ -361,8 +366,9 @@ function renderRollout() {
   const host = d3.select("#chart-rollout");
   host.selectAll("*").remove();
   const width = host.node().clientWidth;
-  const height = 300;
-  const m = { top: 24, right: 52, bottom: 32, left: 48 };
+  const phone = isPhone();
+  const height = phone ? 260 : 300;
+  const m = phone ? { top: 24, right: 40, bottom: 32, left: 36 } : { top: 24, right: 52, bottom: 32, left: 48 };
   const x = d3.scaleBand().domain(rows.map((d) => d.q)).range([m.left, width - m.right]).padding(0.3);
   const yBar = d3.scaleLinear().domain([0, d3.max(rows, (d) => d.reached) * 1.15 || 1]).range([height - m.bottom, m.top]).nice();
   const yCum = d3.scaleLinear().domain([0, d3.max(rows, (d) => d.cum) * 1.1 || 1]).range([height - m.bottom, m.top]).nice();
@@ -371,7 +377,7 @@ function renderRollout() {
   svg.append("g").attr("class", "axis").attr("transform", `translate(0,${height - m.bottom})`).call(d3.axisBottom(x).tickSize(0));
   svg.append("g").attr("class", "axis").attr("transform", `translate(${m.left},0)`).call(d3.axisLeft(yBar).ticks(4).tickFormat(d3.format("~s")));
   svg.append("g").attr("class", "axis").attr("transform", `translate(${width - m.right},0)`).call(d3.axisRight(yCum).ticks(4).tickFormat(d3.format("~s")));
-  svg.append("text").attr("class", "axis-title").attr("x", m.left).attr("y", 12).text("Patients reached in the quarter (bars)");
+  svg.append("text").attr("class", "axis-title").attr("x", m.left).attr("y", 12).text(phone ? "Each quarter (bars)" : "Patients reached in the quarter (bars)");
   svg.append("text").attr("class", "axis-title").attr("x", width - m.right).attr("y", 12).attr("text-anchor", "end").text("Cumulative (line)");
 
   svg.append("g").selectAll("rect").data(rows).join("rect").attr("class", "bar-q")
