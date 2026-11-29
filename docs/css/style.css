@@ -143,3 +143,21 @@ footer { max-width: 1160px; margin: 0 auto; padding: 0 24px 40px; font-size: 13p
 .line-cum { fill: none; stroke: var(--ink); stroke-width: 2; }
 .dot-cum { fill: var(--ink); }
 .lead .why-line { display: block; font-size: 14px; color: var(--muted); margin-top: 6px; }
+
+/* ---- round 6 ---- */
+details.collapsible > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+details.collapsible > summary::-webkit-details-marker { display: none; }
+details.collapsible > summary h2 { font-size: 18px; margin: 0; }
+details.collapsible > summary .hint { font-size: 13px; color: var(--accent); white-space: nowrap; }
+details.collapsible > summary .hint::after { content: " ▾"; }
+details.collapsible[open] > summary .hint { font-size: 0; }
+details.collapsible[open] > summary .hint::after { content: "Hide ▴"; font-size: 13px; }
+details.collapsible[open] > summary { margin-bottom: 8px; }
+details.fine { margin-top: 10px; }
+details.fine > summary { font-size: 12px; color: var(--accent); cursor: pointer; }
+.marks { position: relative; height: 18px; font-size: 12px; color: var(--muted); }
+.marks span { position: absolute; transform: translateX(-50%); white-space: nowrap; cursor: pointer; }
+.marks span.active { color: var(--priority); font-weight: 600; }
+.mini-cards.two { grid-template-columns: repeat(2, 1fr); margin: 0; }
+.mini .value { white-space: nowrap; }
+@media (max-width: 720px) { .mini-cards.two { grid-template-columns: 1fr; } }

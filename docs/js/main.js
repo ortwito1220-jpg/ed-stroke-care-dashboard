@@ -129,14 +129,15 @@ function setupControls() {
   d3.select("#ro-rate").on("input", (e) => { state.rate = +e.target.value; renderRollout(); });
   d3.select("#map-metric").on("change", (e) => { state.mapMetric = e.target.value; renderMap(); });
   d3.select("#sc-focus").on("input", (e) => { state.focus = +e.target.value; renderSizing(); });
-  d3.selectAll("#presets button").on("click", (e) => setEffect(+e.currentTarget.dataset.effect));
+  d3.selectAll(".marks span").on("click", (e) => setEffect(+e.currentTarget.dataset.effect))
+    .classed("active", function () { return +this.dataset.effect === state.effect; });
   d3.select("#sc-effect").on("input", (e) => setEffect(+e.target.value));
 }
 
 function setEffect(v) {
   state.effect = v;
   d3.select("#sc-effect").property("value", v);
-  d3.selectAll("#presets button").classed("active", function () { return +this.dataset.effect === v; });
+  d3.selectAll(".marks span").classed("active", function () { return +this.dataset.effect === v; });
   renderSizing();
   renderRollout();
 }
@@ -304,25 +305,23 @@ function renderSizing() {
   if (state.mode === "effect") {
     gained = pool * (state.effect / 100);
     d3.select("#sc-effect-value").text(`${state.effect}%`);
-    calc = `How it's calculated: the ${fmtInt(k)} focus hospitals had ${fmtInt(Math.round(pool))} of the ${fmtInt(p.delayed)} missed-window patients nationally. ` +
-      `${fmtInt(Math.round(pool))} × ${state.effect}% = ${fmtInt(Math.round(gained))}. Illustrative only, not a clinical estimate or a claim about any product.`;
+    calc = `The ${fmtInt(k)} focus hospitals had ${fmtInt(Math.round(pool))} of the ${fmtInt(p.delayed)} missed-window patients nationally. ` +
+      `${fmtInt(Math.round(pool))} × ${state.effect}% = ${fmtInt(Math.round(gained))}.`;
     cards = [
-      { label: "More patients read within 45 min", value: `≈${fmtInt(Math.round(gained))}`, cls: "priority", sub: "per year" },
-      { label: "Per focus hospital", value: fmt1(gained / k), sub: "patients per year" },
+      { label: "More patients read within 45 minutes", value: `≈${fmtInt(Math.round(gained))} a year`, cls: "priority", sub: `about ${fmt1(gained / k)} per focus hospital` },
     ];
   } else {
     const bmValue = state.benchmark === "median" ? state.summary.op23.median : state.summary.op23.p75;
     const below = focus.filter((d) => d.op23 < bmValue);
     gained = d3.sum(below, (d) => d.op23_n * (bmValue - d.op23) / 100);
-    calc = `How it's calculated: ${fmtInt(below.length)} of the ${fmtInt(k)} focus hospitals read fewer than ${fmt0(bmValue)}% of stroke scans in time. ` +
-      `For each, patients × (benchmark − current share), summed: ${fmtInt(Math.round(gained))}. Hospitals already above the benchmark add nothing.`;
+    calc = `${fmtInt(below.length)} of the ${fmtInt(k)} focus hospitals read fewer than ${fmt0(bmValue)}% of stroke scans in time. ` +
+      `For each: patients × (benchmark − current share), summed = ${fmtInt(Math.round(gained))}. Hospitals already above the benchmark add nothing.`;
     cards = [
-      { label: "More patients read within 45 min", value: `≈${fmtInt(Math.round(gained))}`, cls: "priority", sub: "per year" },
-      { label: "Focus hospitals below the benchmark", value: fmtInt(below.length), sub: `of ${fmtInt(k)}` },
+      { label: "More patients read within 45 minutes", value: `≈${fmtInt(Math.round(gained))} a year`, cls: "priority", sub: `${fmtInt(below.length)} of ${fmtInt(k)} focus hospitals are below ${fmt0(bmValue)}%` },
     ];
   }
   const inTimeAfter = 100 - ((p.delayed - gained) / p.stroke_patients) * 100;
-  cards.push({ label: "Share of all stroke patients read in time", value: `${fmt1(inTimeBefore)}% → ${fmt1(inTimeAfter)}%`, sub: "nationally" });
+  cards.push({ label: "Stroke patients read in time, nationally", value: `${fmt1(inTimeBefore)}% → ${fmt1(inTimeAfter)}%`, sub: "share of all stroke patients" });
   d3.select("#scenario-cards").selectAll(".mini").data(cards).join("div").attr("class", "mini")
     .html((d) => `<p class="label">${d.label}</p><p class="value ${d.cls || ""}">${d.value}</p><p class="sub">${d.sub}</p>`);
   d3.select("#calc-note").text(calc);
@@ -345,11 +344,11 @@ function renderRollout() {
   });
 
   d3.select("#ro-rate-value").text(state.rate);
-  d3.select("#ro-effect-note").text(`Assumed effect: ${state.effect}% of each joined hospital's missed-window patients read in time (change it in the scenario above). A hospital counts from the quarter it joins.`);
+  d3.select("#ro-effect-note").text(`Uses the ${state.effect}% assumption from the scenario above. A hospital counts from the quarter it is reached.`);
   const y1 = rows[3].cum;
   const y2 = rows[7].cum;
   d3.select("#rollout-cards").selectAll(".mini").data([
-    { label: "Hospitals joined after 2 years", value: fmtInt(rows[7].onboard) },
+    { label: "Hospitals reached after 2 years", value: fmtInt(rows[7].onboard) },
     { label: "Patients reached in year 1", value: `≈${fmtInt(Math.round(y1))}` },
     { label: "Patients reached over 2 years", value: `≈${fmtInt(Math.round(y2))}`, cls: "priority" },
     { label: "Run rate by Q8", value: `≈${fmtInt(Math.round(rows[7].reached * 4))}`, sub: "patients a year" },
@@ -375,7 +374,7 @@ function renderRollout() {
   svg.append("g").selectAll("rect").data(rows).join("rect").attr("class", "bar-q")
     .attr("x", (d) => x(d.q)).attr("width", x.bandwidth())
     .attr("y", (d) => yBar(d.reached)).attr("height", (d) => yBar(0) - yBar(d.reached)).attr("rx", 3)
-    .on("mousemove", (e, d) => showTip(e, `<strong>${d.q}</strong><br>${fmtInt(d.onboard)} hospitals joined<br>≈${fmtInt(Math.round(d.reached))} patients reached this quarter<br>≈${fmtInt(Math.round(d.cum))} cumulative`))
+    .on("mousemove", (e, d) => showTip(e, `<strong>${d.q}</strong><br>${fmtInt(d.onboard)} hospitals reached so far<br>≈${fmtInt(Math.round(d.reached))} patients reached this quarter<br>≈${fmtInt(Math.round(d.cum))} cumulative`))
     .on("mouseleave", hideTip);
   const line = d3.line().x((d) => x(d.q) + x.bandwidth() / 2).y((d) => yCum(d.cum));
   svg.append("path").datum(rows).attr("class", "line-cum").attr("d", line);
