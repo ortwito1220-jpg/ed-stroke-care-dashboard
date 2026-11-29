@@ -14,7 +14,12 @@ const state = {
 const tip = d3.select("#tooltip");
 const showTip = (e, html) => tip.style("opacity", 1).style("left", `${e.clientX + 14}px`).style("top", `${e.clientY - 12}px`).html(html);
 const hideTip = () => tip.style("opacity", 0);
-const titleCase = (s) => (s || "").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+// CMS names are upper case. Title-case them, but keep short acronyms (UNM, OSF) as they are.
+const KEEP_LOWER = new Set(["THE", "OF", "AND", "AT", "ST", "MT", "FT", "DR", "INC", "LLC", "IN", "ON", "FOR", "BAY", "LEE", "ANN", "AVE", "SAN", "LOS", "LAS", "DEL", "VAN", "OAK", "ELK", "WAY", "NEW"]);
+const titleCase = (s) => (s || "").split(/(\s+|-|\/)/).map((w) => {
+  if (/^[A-Z]{2,3}$/.test(w) && !KEEP_LOWER.has(w)) return w;
+  return w.toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
+}).join("");
 
 Promise.all([
   d3.json("data/hospitals.json"),
@@ -108,7 +113,8 @@ function renderMap() {
   const medY = d3.median(data, (d) => d.op23_n);
 
   const x = d3.scaleLinear().domain([0, 100]).range([m.left, width - m.right]);
-  const y = d3.scaleLog().domain([d3.min(data, (d) => d.op23_n) * 0.9, d3.max(data, (d) => d.op23_n) * 1.1]).range([height - m.bottom, m.top]).nice();
+  const y = d3.scaleLog().domain([d3.min(data, (d) => d.op23_n) * 0.92, d3.max(data, (d) => d.op23_n) * 1.15]).range([height - m.bottom, m.top]);
+  const yTicks = [10, 20, 50, 100, 200, 500].filter((t) => t >= y.domain()[0] && t <= y.domain()[1]);
   const r = d3.scaleSqrt().domain([0, d3.max(data, (d) => d.delayed)]).range([1.5, 16]);
   const isPriority = (d) => d.op23 < medX && d.op23_n > medY;
 
@@ -123,7 +129,7 @@ function renderMap() {
   svg.append("g").attr("class", "axis").attr("transform", `translate(0,${height - m.bottom})`)
     .call(d3.axisBottom(x).ticks(10).tickFormat((d) => `${d}%`));
   svg.append("g").attr("class", "axis").attr("transform", `translate(${m.left},0)`)
-    .call(d3.axisLeft(y).ticks(6, "~s"));
+    .call(d3.axisLeft(y).tickValues(yTicks).tickFormat(d3.format("d")));
   svg.append("text").attr("class", "axis-title").attr("x", width - m.right).attr("y", height - 8).attr("text-anchor", "end")
     .text("Stroke scans read within 45 minutes →");
   svg.append("text").attr("class", "axis-title").attr("transform", `translate(14,${m.top}) rotate(-90)`).attr("text-anchor", "end")

@@ -55,7 +55,7 @@ main { max-width: 1160px; margin: 0 auto; padding: 8px 24px 48px; display: grid;
 .axis path, .axis line { stroke: var(--line); }
 .grid line { stroke: #f0f2f5; }
 .axis-title { fill: var(--muted); font-size: 12px; }
-.annot { fill: var(--ink); font-size: 12px; }
+.annot { fill: var(--ink); font-size: 12px; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
 .annot.priority { fill: var(--priority); font-weight: 600; }
 .ref-line { stroke: var(--faint); stroke-dasharray: 3 3; }
 
@@ -72,7 +72,6 @@ main { max-width: 1160px; margin: 0 auto; padding: 8px 24px 48px; display: grid;
 .data-table th, .data-table td { text-align: left; padding: 8px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .data-table th { color: var(--muted); font-weight: 600; white-space: nowrap; }
 .data-table .num { text-align: right; font-variant-numeric: tabular-nums; }
-.data-table td.name { text-transform: capitalize; }
 .bar-cell { display: inline-block; height: 8px; background: var(--priority); border-radius: 4px; margin-left: 6px; vertical-align: middle; opacity: .8; }
 
 .limits { margin: 0; padding-left: 18px; font-size: 14px; display: grid; gap: 6px; }

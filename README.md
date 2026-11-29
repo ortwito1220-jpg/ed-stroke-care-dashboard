@@ -1,14 +1,31 @@
-# Stroke imaging & ED timeliness across US hospitals
+# Where is the biggest opportunity to speed up stroke imaging?
 
 **Live dashboard → https://ortwito1220-jpg.github.io/ed-stroke-care-dashboard/**
 
-How quickly do US emergency departments get suspected-stroke patients imaged and read, and how does that relate to overall ED flow? This project turns the public CMS *Timely and Effective Care* data into an executive-style dashboard with custom D3 visuals and a what-if scenario.
+An opportunity analysis of delayed stroke scan reads across US hospitals, built on public CMS *Timely and Effective Care* data with a Python pipeline and custom D3 visuals.
 
 > Screenshot coming soon.
 
 ## The question
 
-For a stroke patient, minutes matter: guidelines call for brain imaging to be interpreted within 45 minutes of arrival. CMS tracks this per hospital as **OP-23**. The dashboard shows how hospitals spread on this measure, where they cluster against a benchmark, and how ED crowding indicators (time in ED, patients leaving before being seen) sit alongside it.
+For a stroke patient, minutes matter: guidelines call for the brain scan to be interpreted within 45 minutes of ED arrival. CMS publishes, for each hospital, the share of stroke patients who met that window (**OP-23**) and how many patients the measure covers.
+
+Instead of ranking hospitals by percentage, this project counts **delayed reads** (patients × share not read in time) and asks where they concentrate:
+
+- How many stroke patients a year miss the 45-minute window, nationally and by state?
+- How concentrated are the delays — how few hospitals hold most of them?
+- Which hospitals combine high stroke volume with below-median timeliness?
+- What would change if a share of delayed reads at the top hospitals were brought within the window (illustrative scenario)?
+
+## Key findings (latest data)
+
+- About **8,700** stroke patients in the 12-month reporting period did not get their scan read within 45 minutes (28.5% of the 30,699 in the measure).
+- The top **20%** of hospitals by delayed reads hold **43%** of all delays; the top 30% hold 56%.
+- Read timeliness is essentially unrelated to general ED crowding (correlation with median ED time ≈ 0), which points to stroke-specific workflow rather than overall load. This is a correlation, not a causal finding.
+
+## What the data can't tell us
+
+Hospital-level aggregates only; OP-23 runs from ED arrival to read and can't separate scanner wait from read wait; it covers patients arriving within 2 hours of last known well; there is no information on which hospitals use AI triage or any other technology.
 
 ## How it works
 
@@ -28,7 +45,9 @@ CMS Provider Data Catalog ──► GitHub Actions (monthly) ──► Python / 
 
 | Metric | CMS ID | Definition | Better |
 | --- | --- | --- | --- |
-| Stroke imaging within 45 minutes | OP-23 | Share of ED stroke patients whose head CT/MRI was interpreted within 45 minutes of arrival | Higher |
+| Stroke scans read within 45 minutes | OP-23 | Share of ED stroke patients whose head CT/MRI was interpreted within 45 minutes of arrival | Higher |
+| Stroke patients in the measure | OP-23 sample | Patients in the hospital's OP-23 population for the period | – |
+| Delayed stroke reads | Derived | patients × (1 − OP-23 share); main ranking metric | Lower |
 | Median time in the ED | OP-18b | Median minutes from ED arrival to departure, discharged patients | Lower |
 | Left without being seen | OP-22 | Share of ED patients who left before being evaluated | Lower |
 | ED volume | EDV | Annual ED volume category | – |
@@ -44,6 +63,6 @@ python -m http.server -d docs 8000   # open http://localhost:8000
 ## Notes
 
 - Data: [CMS Provider Data Catalog – Timely and Effective Care – Hospital](https://data.cms.gov/provider-data/dataset/yv7e-xc69). Public, aggregated, hospital-level; no patient-level data.
-- The scenario view is an illustration of how a faster read time would shift the distribution, not a clinical or product estimate.
+- The scenario view is an illustration, not a clinical estimate and not a claim about any product.
 
 Built by [Or Shilo](https://www.linkedin.com/in/or-shilo).
