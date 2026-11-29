@@ -193,9 +193,9 @@ function renderScatter() {
     .text("Stroke patients per year (log scale) →");
 
   svg.append("line").attr("class", "ref-line").attr("x1", x(medX)).attr("x2", x(medX)).attr("y1", m.top).attr("y2", height - m.bottom);
-  svg.append("text").attr("class", "annot").attr("x", x(medX) + 4).attr("y", height - m.bottom - 6).text(`national median ${fmt0(medX)}%`);
+  svg.append("text").attr("class", "annot").attr("x", x(medX) + 4).attr("y", m.top + 32).text(`national median: ${fmt0(medX)}%`);
   svg.append("line").attr("class", "ref-line").attr("x1", m.left).attr("x2", width - m.right).attr("y1", y(medY)).attr("y2", y(medY));
-  svg.append("text").attr("class", "annot").attr("x", width - m.right).attr("y", y(medY) - 4).attr("text-anchor", "end").text(`median volume ${fmt0(medY)} patients`);
+  svg.append("text").attr("class", "annot").attr("x", m.left + 4).attr("y", y(medY) + 14).text(`median volume: ${fmt0(medY)} patients`);
 
   const sel = state.selectedState;
   const dots = [...data].sort((a, b) => b.missed - a.missed);
@@ -394,7 +394,7 @@ function renderRibbon({ k, n, pool, total, coverage }) {
   host.selectAll("*").remove();
   const width = host.node().clientWidth;
   const narrow = width < 560;
-  const m = { top: 8, right: 8, bottom: 8, left: narrow ? 8 : 190 };
+  const m = { top: 8, right: 8, bottom: 8, left: narrow ? 8 : 230 };
   const barH = 36;
   const gap = 58;
   const height = m.top + (narrow ? 18 : 0) + barH * 2 + gap + m.bottom + (narrow ? 18 : 0);

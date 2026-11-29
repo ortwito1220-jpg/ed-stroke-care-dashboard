@@ -4,7 +4,14 @@
 
 An opportunity analysis of delayed stroke scan reads across US hospitals, built on public CMS *Timely and Effective Care* data with a Python pipeline and custom D3 visuals.
 
-> Screenshot coming soon.
+[![Dashboard overview](docs/assets/dashboard-overview.png)](https://ortwito1220-jpg.github.io/ed-stroke-care-dashboard/)
+
+<details>
+<summary>More: where improvement would reach the most patients, and the scenario controls</summary>
+
+![Opportunity sizing and scenario](docs/assets/dashboard-opportunity.png)
+
+</details>
 
 ## The question
 

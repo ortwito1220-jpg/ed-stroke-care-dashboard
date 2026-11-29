@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Where is the biggest opportunity to speed up stroke imaging?</title>
   <meta name="description" content="Opportunity analysis of stroke patients who miss the 45-minute scan-read window across US hospitals. Python pipeline on CMS public data + custom D3 dashboard.">
-  <link rel="stylesheet" href="css/style.css?v=9">
+  <link rel="stylesheet" href="css/style.css?v=10">
 </head>
 <body>
   <header class="hero">
@@ -67,7 +67,7 @@
             <div class="mode mode-effect">
               <label class="slider-label" for="sc-effect">Share of these delays avoided: <strong id="sc-effect-value">25%</strong></label>
               <input type="range" id="sc-effect" min="5" max="60" step="5" value="25">
-              <div class="marks"><span data-effect="10" style="left:9.1%">Conservative 10%</span><span data-effect="25" style="left:36.4%">Moderate 25%</span><span data-effect="50" style="left:81.8%">Optimistic 50%</span></div>
+              <div class="marks"><span data-effect="10" style="left:9.1%">Conservative<br>10%</span><span data-effect="25" style="left:36.4%">Moderate<br>25%</span><span data-effect="50" style="left:81.8%">Optimistic<br>50%</span></div>
             </div>
             <div class="mode mode-benchmark">
               <p class="slider-label">Bring focus hospitals up to</p>
@@ -166,6 +166,6 @@
   <div class="tooltip" id="tooltip"></div>
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
-  <script src="js/main.js?v=9"></script>
+  <script src="js/main.js?v=10"></script>
 </body>
 </html>
